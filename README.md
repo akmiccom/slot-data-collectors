@@ -6,7 +6,7 @@
 
 2026-09-22 の実サイト検証では、1店舗について機種一覧 **41機種・110台** を全3ページから取得し、サーバーの `count=41` と一致することを確認しました。個別台では BIG / REG / 3種類の確率 / 最大出玉 / グラフ参照先を取得できています。
 
-PScube の `SlotResult` への最終標準化、複数台・複数店舗の本番収集、Supabase書き込み、REITO収集処理は未実装です。確認できていないHTML構造やセレクタは推測で実装しません。
+PScubeの検証CSVから`SlotResult`への変換と、Supabaseへの追加専用登録CLIを実装しています。登録にはDB側の取得元・推定回転数列の準備が必要です。HTML経由の最終標準化、複数台・複数店舗の本番収集統合、REITO収集処理は未実装です。確認できていないHTML構造やセレクタは推測で実装しません。
 
 ## 役割分担
 
@@ -176,6 +176,21 @@ python -m jobs.validate_pscube_hall --hall yasuda5
 店舗一括CLIでは5円（rate=5.0）を除外します。同名・同機種コードが他のレート別に分かれている場合は、対象台をまとめます。
 詳細は[店舗一括検証CLI](docs/pscube/validation.md#店舗一括検証cli)を参照してください。
 
+### 保存済みCSVのDB登録
+
+まず既存Supabaseと照合するだけのdry-runを実行します。Webの再取得は行いません。
+
+```powershell
+python -m jobs.import_pscube_results --hall yasuda5 --dates 20261225 `
+  --env-file ../Slot-Data-Analysis/.env
+```
+
+`--dates`省略時は日本時間の前日です。登録予定JSONを`debug/pscube/import/`へ保存し、既存行・追加候補・未解決の機種名・不足するDB列を表示します。
+必要なDB列と機種対応を確認した後、`--apply`を付けると未登録分だけ追加します。既存の台・日データは上書きしません。
+接続情報は指定したファイルからだけ読み、コピーや出力をしません。
+DB側の変更は[Slot-Data-Analysis-DB](https://github.com/akmiccom/Slot-Data-Analysis-DB)で管理します。
+詳細と制約は[DB登録](docs/pscube/database-import.md)を参照してください。
+
 ## データソース追加と今後
 
 同じシステムを使う店舗は同じcollectorを共有し、店舗ごとのURLやIDは呼び出し側の設定として扱います。
@@ -187,4 +202,4 @@ PScube、REITO、その他のソースは`collectors/<source>/`でHTTP・解析�
 3. parserとnormalizeをfixtureと期待値で実装・検証し、jobを収集用に接続する。
 4. REITOの実HTMLを確認し、同じ責務分離で追加する。
 
-今回の対象外：SupabaseへのINSERT/UPDATE、DB変更、Materialized View更新、GitHub Actions、Playwright/Selenium、並列大量アクセス、みんレポ既存コードの移植、分析ロジック。
+未対応：取得CLIからのDB登録自動実行、既存DB行のUPDATE、Materialized View更新、GitHub Actions、Playwright/Selenium、並列大量アクセス、みんレポ既存コードの移植、分析ロジック。DB構造変更はDB管理リポジトリで扱います。

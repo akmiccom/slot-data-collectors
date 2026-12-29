@@ -1,0 +1,101 @@
+# 保存済みPScube検証CSVのDB登録
+
+## 範囲
+
+`jobs.import_pscube_results`は、保存済みCSVを既存Supabaseの`results`へ追加する専用CLIです。
+通常実行は読み取り専用dry-runで、`--apply`がある場合だけINSERTします。取得CLIには自動接続していません。
+店舗・機種マスタの新規作成、既存結果の更新・削除、スキーマ適用、MV更新、分析処理は行いません。
+
+```powershell
+python -m jobs.import_pscube_results --hall yasuda5 --dates 20261225 `
+  --env-file ../Slot-Data-Analysis/.env
+```
+
+`--dates`は日本時間の`前日`が既定値で、空白・カンマ区切りの複数日も指定できます。
+入力は既定で`debug/pscube/validation/*/YYYYMMDD_validation.csv`です。
+`--input-root`で別の保存領域を指定できます。店舗host・path・営業日が一致するCSVを読み、混在したCSVや指定日のCSVがない場合は停止します。
+
+## 接続情報
+
+`--env-file`に指定したファイル（省略時はこのリポジトリの`.env`）から`SUPABASE_URL`と
+`SUPABASE_SECRET_KEY`（未設定なら`SUPABASE_SERVICE_ROLE_KEY`）を読みます。
+OS環境変数や他の`.env`と混ぜず、指定ファイルを接続先の正本とします。
+秘密値のコピー・ログ出力・JSON保存はしません。HTTPS接続・リダイレクト禁止・リトライなしです。
+このCLIは開発者が管理するローカル／バックエンド処理として使用します。
+
+## ID対応と正規化
+
+店舗名は設定のnameとDBのhalls.nameを完全一致させ、必ず1件だけ選びます。
+機種名はNFKC正規化と空白除去だけでmodels.nameと照合します。部分一致、末尾の型番除去、類似名の推測、新規マスタ登録は行いません。
+複数IDへ一致する名前も未解決です。
+
+表記差だけでは照合できない場合、対応を確認したうえでJSONを指定します。
+
+```json
+{"models": {"確認済みのPScube機種名": "対応するDB機種名"}}
+```
+
+`--mapping-file <JSONファイル>`で使用します。例えばアイムEXとDBのEX-TPは自動で同一扱いしません。
+
+source固有の変換は`collectors/pscube/normalize.py`で行い、共通の`SlotResult`に変換します。
+既存のHTML用`common.normalize.normalize_pscube`の未実装境界はそのままです。
+
+| 入力／意味 | DB列 | 規則 |
+| --- | --- | --- |
+| 店舗・機種の既存ID | hall_id / model_id | 確認できたIDのみ |
+| 元の台番号文字列 | source_unit_no | 0100の先頭ゼロを保持 |
+| 台番号の数値 | unit_no | 既存DBのinteger契約へ明示変換 |
+| 営業日 | date | YYYY-MM-DD |
+| estimated_game | game | 推定回転数、game_estimated=true |
+| bb / rb | bb / rb | 0以上の整数 |
+| estimated_medal | medal | high-confidenceのグラフ由来の整数 |
+| 取得元 | source | pscube |
+| 差枚計算方式 | medal_estimated | false（下記の既存DB定義による） |
+
+`SlotResult`にはsource_unit_noとgame_estimatedを追加しています。既存sourceの推定有無は既定でNone（不明）です。
+最大出玉や手入力比較値を差枚へ転記しません。欠損値の0補完もしません。
+status=successかつgraph_confidence=highを対象とし、他の状態は除外件数に記録します。
+対象行の必須数値・識別情報が不正なら、登録前に全体を停止します。
+
+## 既存DBの確認事項と必要な変更
+
+2026-12-29にユーザー指定の接続先を読み取り専用で確認しました。
+`results`の主キーはhall_id/model_id/unit_no/dateです。
+既存medal_estimated列のコメントは「ゲーム数・ボーナス回数・想定払出率から計算した差枚ならtrue、報告値またはグラフ由来ならfalse」です。
+したがってグラフ推定値を保存するPScubeではfalseとします。これは差枚が完全な実測値であるという意味ではありません。
+
+DB管理リポジトリ側でsource（text）、game_estimated（boolean）、source_unit_no（text）の3列をNULL許容で追加する案を準備しています。
+既存行の取得元・推定有無を推測で埋めません。DB側への適用・baseline確認・staging検証は別途必要です。
+CLIはAPIのテーブル定義で必要列を確認し、欠けていれば`--apply`でも書き込みを止めます。
+
+## 追加・再実行・確認
+
+登録予定JSONは`debug/pscube/import/<hall key>/<UTC時刻>_plan.json`へ保存します。
+予定JSONに秘密値や接続URLは入りません。planned_atは計画作成時刻です。
+古いCSVには取得時刻がないため、現在時刻を取得時刻としてDBへ保存しません。
+内部SlotResultのcollected_atには計画作成時刻を渡しますが、DB送信対象には含めません。
+
+既存DBのhall_id/date/unit_noが一致する行は、機種IDが違っても追加しません。
+入力の同じ店舗・日付・台の完全な重複は1行へまとめ、値が異なる場合は停止します。
+未解決機種・不足列が1つでもある場合、同じ実行で他の候補だけを書き込むことはしません。
+
+すべて確認できた後に同じコマンドへ`--apply`を付けます。
+DBへ送る直前にも既存台を再確認し、100件ごとに`resolution=ignore-duplicates`で送信します。
+既存主キーが衝突してもUPDATEは行いません。登録後は再読込して候補の台が存在することを確認します。
+途中のDB障害では前のバッチが登録済みの場合がありますが、再実行時は既存分をスキップします。
+
+既存主キーにmodel_idが含まれるため、異なるモデルIDで同じ台・日を同時登録する他ジョブとの競合を完全には直列化しません。
+このCLIは逐次実行し、同じ店舗・日付を他の登録ジョブと同時に処理しないでください。
+
+古いCSVにはレート列がなく、過去の5円データは自動判別できません。登録予定の元台番号を確認してください。
+5円除外を導入した後の取得CLIでも、過去に保存済みの5円行は削除されません。
+
+終了コードは0=計画／登録成功、2=不足列・未解決機種により登録不可、1=設定・CSV・DBエラーです。
+HTTP失敗はstage・例外型・statusだけをログに出し、レスポンス本文やキーは記録しません。
+
+## 初回dry-run
+
+2026-12-29にYASUDA5・2026-12-25の80行を読み取り専用で照合しました。
+解析未成功9行を除外。対応できた63行のうち既存48行、追加候補15行でした。
+アイムジャグラーEXの成功8行はDB名EX-TPとの対応が未確認のため保留です。
+3列が未追加のため、DBへの書き込みはしていません。この件数は実行時点のDB状態です。

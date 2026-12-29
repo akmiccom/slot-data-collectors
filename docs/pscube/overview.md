@@ -1,5 +1,7 @@
 # PScube取得検証
 
+保存済み検証CSVの正規化・Supabase登録については[DB登録](database-import.md)を参照してください。
+
 仮想環境を有効化し、リポジトリ直下で実行します。
 
 ```sh
