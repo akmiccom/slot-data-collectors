@@ -20,7 +20,7 @@ from storage.supabase import DatabaseSettings, SupabaseStore
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_COLUMNS = {"hall_id", "model_id", "unit_no", "date", "game", "bb", "rb", "medal",
-                    "medal_estimated", "source", "game_estimated", "source_unit_no"}
+                    "medal_estimated", "source"}
 
 
 def canonical_name(name: str) -> str:
@@ -80,7 +80,6 @@ def build_plan(store: SupabaseStore, hall: PscubeHall, rows: list[dict[str, str]
             "hall_id": value.hall_id, "model_id": value.model_id, "unit_no": value.unit_no,
             "date": value.date.isoformat(), "game": value.game, "bb": value.bb, "rb": value.rb,
             "medal": value.medal, "medal_estimated": False, "source": value.source,
-            "game_estimated": value.game_estimated, "source_unit_no": value.source_unit_no,
         }
         identity = (record["date"], record["unit_no"])
         if identity in records:

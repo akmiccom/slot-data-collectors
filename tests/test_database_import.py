@@ -68,8 +68,9 @@ def test_plan_skips_existing_and_unsuccessful():
     assert plan["existing_rows"] == 1 and plan["ready_rows"] == 1
     assert plan["ignored"] == {"no_daily_data": 1}
     record = plan["records"][0]
-    assert record["unit_no"] == 101 and record["source_unit_no"] == "0101"
-    assert record["game_estimated"] is True and record["medal_estimated"] is False
+    assert record["unit_no"] == 101 and type(record["unit_no"]) is int
+    assert record["game"] == 5000 and record["medal_estimated"] is False
+    assert "game_estimated" not in record and "source_unit_no" not in record
     store.insert_missing.assert_not_called()
 
 
@@ -126,7 +127,8 @@ def test_dry_run_never_writes(run_cli, capsys):
     assert cli.main(arguments) == 0
     store.insert_missing.assert_not_called()
     plan = json.loads(path.read_text(encoding="utf-8"))
-    assert plan["records"][0]["source_unit_no"] == "0100"
+    assert plan["records"][0]["unit_no"] == 100
+    assert "source_unit_no" not in plan["records"][0]
     assert "private-key" not in path.read_text(encoding="utf-8") + capsys.readouterr().out
 
 
@@ -155,7 +157,7 @@ def test_cli_explicit_mapping_replaces_default(run_cli, tmp_path):
 def test_apply_blocks_before_any_write(run_cli, block):
     store, arguments, _ = run_cli
     if block == "schema":
-        store.result_columns.return_value = cli.REQUIRED_COLUMNS - {"source", "game_estimated"}
+        store.result_columns.return_value = cli.REQUIRED_COLUMNS - {"source"}
     else:
         store.models.return_value = []
     assert cli.main(arguments + ["--apply"]) == 2
@@ -168,6 +170,10 @@ def test_apply_inserts_and_verifies(run_cli):
     store.existing_units.side_effect = [set(), {100}]
     assert cli.main(arguments + ["--apply"]) == 0
     store.insert_missing.assert_called_once()
+    record = store.insert_missing.call_args.args[0][0]
+    assert record == {"hall_id": 10, "model_id": 20, "unit_no": 100, "date": "2026-12-28",
+                      "game": 5000, "bb": 20, "rb": 10, "medal": -123,
+                      "medal_estimated": False, "source": "pscube"}
 
 
 def test_apply_verification_failure(run_cli):

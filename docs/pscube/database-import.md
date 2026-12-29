@@ -46,16 +46,18 @@ source固有の変換は`collectors/pscube/normalize.py`で行い、共通の`Sl
 | 入力／意味 | DB列 | 規則 |
 | --- | --- | --- |
 | 店舗・機種の既存ID | hall_id / model_id | 確認できたIDのみ |
-| 元の台番号文字列 | source_unit_no | 0100の先頭ゼロを保持 |
 | 台番号の数値 | unit_no | 既存DBのinteger契約へ明示変換 |
 | 営業日 | date | YYYY-MM-DD |
-| estimated_game | game | 推定回転数、game_estimated=true |
+| estimated_game | game | ユーザー指定により実測値と同じ扱いで既存game列へ保存 |
 | bb / rb | bb / rb | 0以上の整数 |
 | estimated_medal | medal | high-confidenceのグラフ由来の整数 |
 | 取得元 | source | pscube |
 | 差枚計算方式 | medal_estimated | false（下記の既存DB定義による） |
 
-`SlotResult`にはsource_unit_noとgame_estimatedを追加しています。既存sourceの推定有無は既定でNone（不明）です。
+ユーザー確認により、DBにはgame_estimatedとsource_unit_noを追加・送信しません。
+回転数の逆算処理とCSVのestimated_gameはそのままで、DBでは既存game列の値として扱います。
+台番号は0100を整数100へ変換して既存unit_no列へ保存します。元の文字列はCSVに保持します。
+内部`SlotResult`のsource_unit_no・game_estimatedは元情報として保持しますが、DB送信対象には含めません。
 最大出玉や手入力比較値を差枚へ転記しません。欠損値の0補完もしません。
 status=successかつgraph_confidence=highを対象とし、他の状態は除外件数に記録します。
 対象行の必須数値・識別情報が不正なら、登録前に全体を停止します。
@@ -67,8 +69,8 @@ status=successかつgraph_confidence=highを対象とし、他の状態は除外
 既存medal_estimated列のコメントは「ゲーム数・ボーナス回数・想定払出率から計算した差枚ならtrue、報告値またはグラフ由来ならfalse」です。
 したがってグラフ推定値を保存するPScubeではfalseとします。これは差枚が完全な実測値であるという意味ではありません。
 
-DB管理リポジトリ側でsource（text）、game_estimated（boolean）、source_unit_no（text）の3列をNULL許容で追加する案を準備しています。
-既存行の取得元・推定有無を推測で埋めません。DB側への適用・baseline確認・staging検証は別途必要です。
+DB管理リポジトリ側ではsource（text）だけをNULL許容で追加する案に変更しています。
+既存行の取得元を推測で埋めません。DB側への適用・baseline確認・staging検証は別途必要です。
 CLIはAPIのテーブル定義で必要列を確認し、欠けていれば`--apply`でも書き込みを止めます。
 
 ## 追加・再実行・確認
@@ -103,4 +105,5 @@ HTTP失敗はstage・例外型・statusだけをログに出し、レスポン�
 初回はアイムジャグラーEXの成功8行を、DB名EX-TPとの対応が未確認のため保留しました。
 その後ユーザーが同一機種として確認し、既定の対応設定へ追加しました。
 対応設定追加後のdry-runでは未解決機種0件、既存48件、追加候補23件となりました。
-3列が未追加のため、DBへの書き込みはしていません。この件数は実行時点のDB状態です。
+初回は3列の不足によりDBへ書き込みませんでした。その後ユーザー指定により必要な追加列はsourceのみへ変更しました。
+この件数は実行時点のDB状態です。本番への登録はまだ行っていません。
