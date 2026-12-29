@@ -123,14 +123,15 @@ class PscubeClient:
                             len(response.content), data,
                         )
                     return response.text
-            except (requests.Timeout, requests.ConnectionError):
+            except (requests.Timeout, requests.ConnectionError) as error:
                 if attempt == self.max_retries:
-                    raise FetchError("PScube connection failed") from None
+                    raise FetchError("PScube connection failed", cause_type=type(error).__name__) from None
             except requests.RequestException as error:
                 # Do not retry HTTP errors, including 401, 403 and 429.
                 # Request exceptions may embed credentials; never propagate their text.
                 status = error.response.status_code if error.response is not None else None
-                raise FetchError("PScube HTTP request failed", status_code=status) from None
+                raise FetchError("PScube HTTP request failed", status_code=status,
+                                 cause_type=type(error).__name__) from None
             finally:
                 self._last_finished = time.monotonic()
             time.sleep(2 ** attempt)

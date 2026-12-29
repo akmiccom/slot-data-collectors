@@ -2,7 +2,7 @@
 
 import csv
 from dataclasses import asdict
-from datetime import date
+from datetime import date, datetime, timezone
 import json
 import logging
 import os
@@ -109,8 +109,15 @@ def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMac
                          parts.path.rsplit("/", 1)[0] + "/nc-v06-001.php",
                          urlencode({"cd_dai": unit}), ""))
         stage = "unit_fetch"
+        unit_stage = ""
+        diagnostic: dict[str, object] | None = None
+
+        def on_unit_stage(value: str) -> None:
+            nonlocal unit_stage
+            unit_stage = value
+
         try:
-            detail = collector.collect_unit(url)
+            detail = collector.collect_unit(url, on_stage=on_unit_stage)
             daily = next((d for d in detail.days if d.business_date == day), None)
             if daily is None:
                 row["status"] = "no_daily_data"
@@ -143,11 +150,20 @@ def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMac
                              else "unit_fetch_failed" if stage == "unit_fetch"
                              else "graph_fetch_failed" if stage == "graph_fetch" else "graph_processing_failed")
             status_code = getattr(error, "status_code", None)
+            diagnostic = {**context, "unit_no": unit, "status": row["status"],
+                          "stage": stage, "unit_stage": unit_stage,
+                          "error_type": type(error).__name__,
+                          "cause_type": getattr(error, "cause_type", None),
+                          "status_code": status_code,
+                          "recorded_at": datetime.now(timezone.utc).isoformat()}
             logger.error("unit_validation_failed", extra={"source": "pscube", "stage": stage,
                          "error_type": type(error).__name__, "status_code": status_code, "status": "failure"})
             stopped = isinstance(error, FetchError) and status_code in (403, 429)
         by_unit[unit] = row
         write_rows(output, list(by_unit.values()))
+        if diagnostic is not None:
+            with output.with_suffix(".errors.jsonl").open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(diagnostic, ensure_ascii=False) + "\n")
         processed += 1
         if stopped:
             break

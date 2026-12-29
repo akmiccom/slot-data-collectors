@@ -1,7 +1,7 @@
 """Restricted numeric masks, never OCR of the whole image.
 
-Templates contain only binary label shapes: observed B–E raster variants and
-Arial 15px candidates (including unverified A values). No runtime font required.
+Templates contain only binary label shapes, including observed raster variants.
+No runtime font required.
 """
 
 from dataclasses import dataclass
@@ -49,6 +49,13 @@ def recognize_axis_labels(image: Image.Image, left: int, grid: list[int]) -> lis
             labels.append(AxisLabel(y))
             continue
         mask = mask.crop(bounds)
+        # A unique observed binary shape is stronger evidence than a near match
+        # obtained by rescaling a different numeral. Conflicting exact shapes fail.
+        exact = {value for value, template in _templates()
+                 if mask.size == template.size and mask.tobytes() == template.tobytes()}
+        if exact:
+            labels.append(AxisLabel(y, next(iter(exact)), "high") if len(exact) == 1 else AxisLabel(y))
+            continue
         scores: dict[int, float] = {}
         for value, template in _templates():
             if (abs(mask.width / mask.height - template.width / template.height) > .15

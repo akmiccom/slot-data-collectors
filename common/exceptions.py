@@ -8,9 +8,11 @@ class CollectorError(Exception):
 class FetchError(CollectorError):
     """HTTP acquisition failed."""
 
-    def __init__(self, message: str, *, status_code: int | None = None) -> None:
+    def __init__(self, message: str, *, status_code: int | None = None,
+                 cause_type: str | None = None) -> None:
         super().__init__(message)
         self.status_code = status_code
+        self.cause_type = cause_type
 
 
 class JsonDecodeError(FetchError):

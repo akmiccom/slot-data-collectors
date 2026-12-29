@@ -105,7 +105,9 @@ def _gray(pixel: tuple[int, int, int]) -> bool:
 
 
 CONFIRMED_PROFILES = (GraphProfile(), GraphProfile(1500, -1500, 500), GraphProfile(3000, 0, 500),
-                      GraphProfile(2500, -500, 500), GraphProfile(1000, -2000, 500))
+                      GraphProfile(2500, -500, 500), GraphProfile(1000, -2000, 500),
+                      GraphProfile(500, -2500, 500), GraphProfile(6000, 0, 1000),
+                      GraphProfile(2000, -1000, 500), GraphProfile(3000, -3000, 1000))
 
 
 def _colored(pixel: tuple[int, int, int]) -> bool:
@@ -126,8 +128,17 @@ def estimate_graph(path: Path, day: date, unit: str, profile: GraphProfile | Non
     pixels = image.load()
     # Central horizontal coverage suppresses labels, text, vertical grids and titles.
     sx, ex = int(w * .18), int(w * .97)
-    rows = [y for y in range(int(h * .01), int(h * .96))
-            if sum(_gray(pixels[x, y]) for x in range(sx, ex)) >= (ex - sx) * .32]
+    rows = []
+    for y in range(int(h * .01), int(h * .96)):
+        gray = sum(_gray(pixels[x, y]) for x in range(sx, ex))
+        if gray >= (ex - sx) * .32:
+            rows.append(y)
+        elif gray >= (ex - sx) * .20:
+            # Count visible colored coverage only when substantial gray evidence
+            # remains. No missing line is invented from expected grid positions.
+            colored = sum(_colored(pixels[x, y]) for x in range(sx, ex))
+            if colored >= (ex - sx) * .15 and gray + colored >= (ex - sx) * .45:
+                rows.append(y)
     grid = [round(median(group)) for group in _groups(rows)]
     result.horizontal_grid_y = grid
     candidates = [p for p in ((profile,) if profile else CONFIRMED_PROFILES)

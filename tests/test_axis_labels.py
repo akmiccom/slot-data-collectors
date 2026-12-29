@@ -71,7 +71,7 @@ def test_zero_line_contradiction(tmp_path):
 
 
 def test_unknown_mathematically_consistent_profile(tmp_path):
-    profile = GraphProfile(2000,-1000,500)
+    profile = GraphProfile(4000,-2000,1000)
     result = estimate_graph(labeled_fixture(tmp_path/"unknown.png", profile), DAY, "0001")
     assert result.selected_profile is None and result.estimated_medal is None
     assert "axis profile ambiguous or unknown profile" in result.warnings

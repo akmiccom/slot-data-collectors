@@ -21,13 +21,19 @@ URL = "https://example.invalid/h/test/cgi-bin/nc-v03-001.php?cd_ps=2"
 MACHINE = PscubeMachine(DAY, "sample", 2, 0, 3, "code", ["0272", "0273", "0274"], None)
 
 
+@pytest.fixture(autouse=True)
+def keep_test_logging(monkeypatch):
+    monkeypatch.setattr(cli, "configure_logging", lambda: None)
+    monkeypatch.setattr(evaluate_cli, "configure_logging", lambda: None)
+
+
 @pytest.fixture
 def collector():
     payload = json.loads((Path(__file__).parent / "fixtures/pscube_unit.json").read_text(encoding="utf-8"))
     detail = parse_unit_detail(payload)
     mock = MagicMock()
     mock.collect_machines.return_value = [MACHINE]
-    mock.collect_unit.side_effect = lambda url: replace(detail, days=[replace(d, unit_no=url[-4:]) for d in detail.days])
+    mock.collect_unit.side_effect = lambda url, **kwargs: replace(detail, days=[replace(d, unit_no=url[-4:]) for d in detail.days])
     return mock
 
 
@@ -107,6 +113,23 @@ def test_access_error_stops(tmp_path, collector, graph, code, stage):
     assert report["stopped"] and report["not_processed"] == 2
     assert collector.collect_unit.call_count == 1
     assert len(v.read_rows(tmp_path / "result.csv")) == 1
+
+
+def test_safe_error_diagnostics(tmp_path, collector, graph):
+    def fail(url, *, on_stage):
+        on_stage("xhr_fetch")
+        raise FetchError("private-marker", status_code=503, cause_type="HTTPError")
+
+    collector.collect_unit.side_effect = fail
+    assert run(tmp_path, collector)["failure"] == 3
+    text = (tmp_path / "result.errors.jsonl").read_text(encoding="utf-8")
+    diagnostics = [json.loads(line) for line in text.splitlines()]
+    assert len(diagnostics) == 3
+    assert diagnostics[0]["unit_stage"] == "xhr_fetch"
+    assert diagnostics[0]["status_code"] == 503
+    assert diagnostics[0]["cause_type"] == "HTTPError"
+    assert diagnostics[0]["unit_no"] == "0272"
+    assert "private-marker" not in text
 
 
 def test_low_confidence_and_annotation(tmp_path, collector, graph, monkeypatch):
