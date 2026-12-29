@@ -162,6 +162,23 @@ python -m jobs.validate_pscube_units `
 
 2026-10-01の30台一括実画像検証の統計、独立検証に関する制約、次回計画は[検証記録](docs/pscube/validation.md#2026-10-01-30台一括実画像検証)を参照してください。
 
+### 店舗のジャグラー系を一括検証
+
+```powershell
+python -m jobs.validate_pscube_hall `
+  --hall yasuda5 `
+  --dates 前日 `
+  --machine-names 店舗にある全ジャグラー `
+  --all-units `
+  --annotate
+```
+
+`前日`は実行時の日本時間で解決します。機種一覧の名前に「ジャグラー」を含む機種を選び、逐次取得します。
+`--dates 20261225,20261226`や`--machine-names "マイジャグラーＶ" "ゴーゴージャグラー３"`も指定できます。
+少数台で確認する場合は`--all-units`を`--limit 3`へ変更します。
+保存先と再開動作は単機種CLIと共通です。解析未成功・データなしは次へ進み、403/429では全体を停止します。
+詳細は[店舗一括検証CLI](docs/pscube/validation.md#店舗一括検証cli)を参照してください。
+
 ## データソース追加と今後
 
 同じシステムを使う店舗は同じcollectorを共有し、店舗ごとのURLやIDは呼び出し側の設定として扱います。
