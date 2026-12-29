@@ -42,7 +42,7 @@ def test_machine_selection():
 @pytest.mark.parametrize("names", [[cli.ALL_JUGGLERS], ["ジャグラーA"]])
 def test_same_machine_across_rates(names):
     first = replace(machine("ジャグラーA"), rate=21.74, unit_numbers=["0100", "0101"])
-    second = replace(first, rate=5.0, unit_numbers=["0208", "0209"])
+    second = replace(first, rate=20.0, unit_numbers=["0208", "0209"])
     result = cli.select_machines([first, second, second], names)
     assert len(result) == 1
     assert result[0].unit_numbers == ["0100", "0101", "0208", "0209"]
@@ -163,7 +163,7 @@ def test_hall_only_defaults(setup_cli, monkeypatch):
         assert call.kwargs["annotate"] is True
 
 
-def test_hall_merges_rates_before_validation(setup_cli):
+def test_hall_excludes_five_yen_before_validation(setup_cli):
     collector, validate = setup_cli
     first = replace(machine("ジャグラーA"), rate=21.74)
     second = replace(first, rate=5.0, unit_numbers=["0208"])
@@ -171,7 +171,23 @@ def test_hall_merges_rates_before_validation(setup_cli):
     validate.return_value = report()
     assert cli.main(["--hall", "sample", "--dates", "20261225"]) == 0
     validate.assert_called_once()
-    assert validate.call_args.args[4] == ["0100", "0208"]
+    assert validate.call_args.args[4] == ["0100"]
+
+
+@pytest.mark.parametrize("names", [[cli.ALL_JUGGLERS], ["ジャグラーA"]])
+def test_exclude_five_yen_with_same_name(names):
+    first = replace(machine("ジャグラーA"), rate=21.74)
+    five_yen = replace(first, rate=5.0, unit_numbers=["0208"])
+    assert cli.select_machines([five_yen, first], names) == [first]
+
+
+def test_five_yen_only_machine_not_selected():
+    regular = replace(machine("ジャグラーA"), rate=21.74)
+    five_yen = replace(machine("ジャグラーB"), rate=5.0, unit_numbers=["0208"])
+    assert cli.select_machines([regular, five_yen], [cli.ALL_JUGGLERS]) == [regular]
+    for names in ([cli.ALL_JUGGLERS], [five_yen.machine_name]):
+        with pytest.raises(ValueError):
+            cli.select_machines([five_yen], names)
 
 
 def test_default_overrides(setup_cli):

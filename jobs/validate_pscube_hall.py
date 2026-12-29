@@ -45,6 +45,8 @@ def resolve_dates(values: list[str], *, today: date | None = None) -> list[date]
 
 
 def select_machines(machines: list[PscubeMachine], names: list[str]) -> list[PscubeMachine]:
+    # Exclude 5-yen rows before name selection and same-machine merging.
+    machines = [m for m in machines if m.rate != 5.0]
     if ALL_JUGGLERS in names:
         if names != [ALL_JUGGLERS]:
             raise ValueError("The all-Juggler selection cannot be combined with names")
