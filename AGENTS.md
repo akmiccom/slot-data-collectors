@@ -66,7 +66,7 @@ PScube固有処理を `common/` に漏らさないでください。
 2. **タスクに関係するファイルだけ先に読む。** 原則としてリポジトリ全体を総当たりで読まない。
 3. 既存実装がある場合は新規フレームワークや大規模リファクタを提案せず、最小差分で進める。
 4. 1タスクは原則1コミット相当の大きさにする。
-5. テストはまず変更箇所に近いものを実行し、コミット前に `python -m pytest` を1回実行する。
+5. テストはまず変更箇所に近いものを実行し、コミット前に第9節の手順で `tests/` 全体を1回実行する。
 6. 同じ失敗コマンドを理由なく何度も繰り返さない。
 7. 確認済み仕様と矛盾する場合だけ、追加調査を行う。
 8. 作業完了後の説明は短くし、変更ファイル・テスト・残課題・commit hashを中心に報告する。
@@ -180,11 +180,19 @@ HTTPエラー時は秘密情報やレスポンス本文をログへ出さず、s
 - 画像処理テストはPillowで生成したfixtureを優先
 - 既存テストを壊した場合、仕様変更なのか回帰なのかを先に判定する
 
-変更後の基本確認：
+- テスト探索は `tests/` に限定し、`debug/`、`tmp/`、仮想環境、pytestキャッシュを探索しない。pytest設定を変更する場合は既存設定と統合する。
+- WindowsではOSの一時ディレクトリ配下に実行ごとに一意のpytest作業領域を作る。リポジトリ内にテスト用一時フォルダを作らない。
+- 既存のアクセス拒否フォルダに遭遇した場合、無断で管理者権限を使ったり、ACL変更・強制削除したりしない。
+
+変更後の基本確認（Windows、標準の仮想環境を有効化して実行）：
 
 ```powershell
-python -m pytest
+python -m pytest tests -q -p no:cacheprovider --basetemp="$env:TEMP\slot-pytest-$(Get-Date -Format yyyyMMddHHmmss)-$([guid]::NewGuid())"
 ```
+
+非Windowsの開発環境では `python -m pytest tests -q -p no:cacheprovider` を基本とし、一時ディレクトリはOSの既定値を利用する。
+
+2026-12-29のWindows環境復旧時の確認結果：Python 3.12.10、依存関係の不整合なし、211件成功（24.66秒）。以後のテスト件数は変更内容に応じて変わり得る。
 
 CLIを変更した場合：
 
@@ -194,7 +202,7 @@ python -m jobs.<target> --help
 
 ## 10. コーディング方針
 
-- Python 3.10+
+- Python 3.12系を開発・実行の標準とする（Windowsでの確認済み基準は3.12.10）。
 - 型ヒントを付ける
 - source固有モデルはdataclassを優先
 - `print`ではなく`logging`。ただしCLIの結果JSON等、既存方針に合わせた標準出力は可
@@ -206,6 +214,35 @@ python -m jobs.<target> --help
 - 未対応構造は黙って誤変換せず明示的な例外またはNoneにする
 - 過度な抽象化、不要な基底クラス、不要な依存追加を避ける
 
+### 10.1 Python開発・実行環境の管理
+
+- WindowsではOSに正式インストールされたPython 3.12を使用する。ユーザーのPCに既存の別バージョンがある場合も削除しない。
+- リポジトリ直下の `.venv` を標準とし、手動実行、ローカルCodex、Windowsの定期実行で同じ環境を使用する。定期実行などでは有効化に依存せず `.venv\Scripts\python.exe` を直接指定する。
+- Codex専用の一時ランタイム（例：`.cache\codex-runtimes\...`）を元に永続的な仮想環境を作らない。既存の `.venv` を無断で削除・再構築・置換しない。
+- 仮想環境が有効か、Pythonのバージョンと参照先が正しいかを確認してから作業する。
+- クラウド・CIを利用する場合もPython 3.12系を明示指定する。実際のパッチバージョンを記録し、Windowsの環境と同一と仮定しない。
+- 依存ライブラリは `requirements.txt` で管理し、pipは必ず対象環境の `python -m pip` で実行する。依存追加・更新は必要性を確認し、関連テストを実施する。
+- Pythonのバージョン変更、環境の再構築が必要な場合は理由と影響をユーザーに説明し、承認後に実施する。
+
+Windowsでの新規環境構築（Python 3.12がインストール済みで、既存の `.venv` が存在しない場合）：
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+既存環境の確認：
+
+```powershell
+python --version
+Get-Content .venv\pyvenv.cfg
+(Get-Command python).Source
+python -m pip check
+```
+
+旧環境の残存やアクセス拒否が環境構築・実行を妨げる場合は、強制削除などをせず作業を止め、ユーザーに報告する。詳細な導入・復旧手順はREADME.mdに記載すること。
+
 ## 11. Git / コミット
 
 ユーザーから別指示がない限り、実装・テスト成功後はコミットまで行って構いません。
@@ -213,8 +250,8 @@ python -m jobs.<target> --help
 コミット前：
 
 - `git status`
-- `.env`, `debug/`, `.venv/`, secretsが追跡されていないこと
-- `python -m pytest` 成功
+- `.env`, `debug/`, `tmp/`, `.venv/`, `.venv-*/`, `.pytest_cache/`, secretsが追跡されていないこと（必要に応じて.gitignoreを確認）
+- 第9節の手順による全テスト成功
 - 必要なCLI `--help` 成功
 
 原則として今回変更したファイルだけをstageしてください。
