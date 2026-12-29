@@ -1,6 +1,7 @@
 """Validate multiple dates and machines at one hall sequentially."""
 
 import argparse
+from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 import json
@@ -17,7 +18,7 @@ from collectors.pscube.client import PscubeClient
 from collectors.pscube.collector import PscubeCollector
 from collectors.pscube.config import get_hall
 from collectors.pscube.models import PscubeMachine
-from collectors.pscube.validation import select_machine, select_units, validate_units
+from collectors.pscube.validation import select_units, validate_units
 from common.exceptions import CollectorError
 from common.logging_config import configure_logging
 
@@ -51,7 +52,24 @@ def select_machines(machines: list[PscubeMachine], names: list[str]) -> list[Psc
                  if "ジャグラー" in unicodedata.normalize("NFKC", m.machine_name)]
     if not names:
         raise ValueError("No matching machines")
-    return [select_machine(machines, name) for name in dict.fromkeys(names)]
+    selected: list[PscubeMachine] = []
+    for name in dict.fromkeys(names):
+        matches = [m for m in machines if m.machine_name == name]
+        if not matches:
+            raise ValueError("No matching machine")
+        first = matches[0]
+        if len(matches) == 1:
+            selected.append(first)
+            continue
+        if (not first.machine_code or any(
+                (m.machine_code, m.cd_ps, m.business_date) !=
+                (first.machine_code, first.cd_ps, first.business_date) for m in matches)):
+            raise ValueError("Ambiguous machine identity")
+        units = list(dict.fromkeys(unit for m in matches for unit in m.unit_numbers))
+        selected.append(replace(first, unit_numbers=units, unit_count=len(units),
+                                rate=first.rate if all(m.rate == first.rate for m in matches) else None,
+                                machine_path=None))
+    return selected
 
 
 def main(argv: list[str] | None = None) -> int:

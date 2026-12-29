@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from dataclasses import replace
 import json
 from unittest.mock import MagicMock
 
@@ -36,6 +37,27 @@ def test_machine_selection():
             cli.select_machines(machines, names)
     with pytest.raises(ValueError):
         cli.select_machines([machine("other")], [cli.ALL_JUGGLERS])
+
+
+@pytest.mark.parametrize("names", [[cli.ALL_JUGGLERS], ["ジャグラーA"]])
+def test_same_machine_across_rates(names):
+    first = replace(machine("ジャグラーA"), rate=21.74, unit_numbers=["0100", "0101"])
+    second = replace(first, rate=5.0, unit_numbers=["0208", "0209"])
+    result = cli.select_machines([first, second, second], names)
+    assert len(result) == 1
+    assert result[0].unit_numbers == ["0100", "0101", "0208", "0209"]
+    assert result[0].unit_count == 4
+    assert result[0].rate is None
+    assert result[0].machine_code == first.machine_code
+    assert first.unit_numbers == ["0100", "0101"]
+
+
+@pytest.mark.parametrize("change", [{"machine_code": "different"}, {"machine_code": None},
+                                    {"cd_ps": 1}, {"business_date": date(2026, 12, 25)}])
+def test_same_name_different_identity_rejected(change):
+    first = machine("ジャグラーA")
+    with pytest.raises(ValueError):
+        cli.select_machines([first, replace(first, **change)], [cli.ALL_JUGGLERS])
 
 
 @pytest.fixture
@@ -139,6 +161,17 @@ def test_hall_only_defaults(setup_cli, monkeypatch):
         assert call.args[3] == date(2026, 12, 31)
         assert call.args[4] == ["0100"]
         assert call.kwargs["annotate"] is True
+
+
+def test_hall_merges_rates_before_validation(setup_cli):
+    collector, validate = setup_cli
+    first = replace(machine("ジャグラーA"), rate=21.74)
+    second = replace(first, rate=5.0, unit_numbers=["0208"])
+    collector.collect_machines.return_value = [first, second]
+    validate.return_value = report()
+    assert cli.main(["--hall", "sample", "--dates", "20261225"]) == 0
+    validate.assert_called_once()
+    assert validate.call_args.args[4] == ["0100", "0208"]
 
 
 def test_default_overrides(setup_cli):
