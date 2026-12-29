@@ -130,6 +130,27 @@ def test_dry_run_never_writes(run_cli, capsys):
     assert "private-key" not in path.read_text(encoding="utf-8") + capsys.readouterr().out
 
 
+def test_cli_uses_confirmed_default_alias(run_cli):
+    store, arguments, path = run_cli
+    source = row(machine_name="アイムジャグラーＥＸ")
+    write_rows(Path(arguments[arguments.index("--input-root") + 1]) / "machine/20261228_validation.csv", [source])
+    store.models.return_value = [{"model_id": 9, "name": "アイムジャグラーEX-TP"}]
+    assert cli.main(arguments) == 0
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    assert plan["unresolved_models"] == []
+    assert plan["records"][0]["model_id"] == 9
+    store.insert_missing.assert_not_called()
+
+
+def test_cli_explicit_mapping_replaces_default(run_cli, tmp_path):
+    store, arguments, path = run_cli
+    mapping = tmp_path / "mapping.json"
+    mapping.write_text(json.dumps({"models": {"マイジャグラーＶ": "別機種の確認用"}}), encoding="utf-8")
+    store.models.return_value = [{"model_id": 31, "name": "別機種の確認用"}]
+    assert cli.main(arguments + ["--mapping-file", str(mapping)]) == 0
+    assert json.loads(path.read_text(encoding="utf-8"))["records"][0]["model_id"] == 31
+
+
 @pytest.mark.parametrize("block", ["schema", "model"])
 def test_apply_blocks_before_any_write(run_cli, block):
     store, arguments, _ = run_cli

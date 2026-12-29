@@ -104,7 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dates", nargs="+", default=["前日"], help="前日 or YYYYMMDD (spaces/commas)")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env",
                         help="Explicit DB env file; no credentials are copied")
-    parser.add_argument("--mapping-file", type=Path, help='JSON object {"models": {"source name": "DB name"}}')
+    parser.add_argument("--mapping-file", type=Path, default=ROOT / "config/pscube_db_mapping.json",
+                        help="Model aliases (default: config/pscube_db_mapping.json)")
     parser.add_argument("--input-root", type=Path, default=ROOT / "debug/pscube/validation")
     parser.add_argument("--output", type=Path, help="Plan JSON path (under debug by default)")
     parser.add_argument("--apply", action="store_true", help="Insert missing rows after all checks pass")

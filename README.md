@@ -188,6 +188,7 @@ python -m jobs.import_pscube_results --hall yasuda5 --dates 20261225 `
 `--dates`省略時は日本時間の前日です。登録予定JSONを`debug/pscube/import/`へ保存し、既存行・追加候補・未解決の機種名・不足するDB列を表示します。
 必要なDB列と機種対応を確認した後、`--apply`を付けると未登録分だけ追加します。既存の台・日データは上書きしません。
 接続情報は指定したファイルからだけ読み、コピーや出力をしません。
+確認済みの機種名対応は`config/pscube_db_mapping.json`を自動で読み込みます。
 DB側の変更は[Slot-Data-Analysis-DB](https://github.com/akmiccom/Slot-Data-Analysis-DB)で管理します。
 詳細と制約は[DB登録](docs/pscube/database-import.md)を参照してください。
 
