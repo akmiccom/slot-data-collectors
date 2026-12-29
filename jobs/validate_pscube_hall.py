@@ -57,13 +57,15 @@ def select_machines(machines: list[PscubeMachine], names: list[str]) -> list[Psc
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="PScube hall validation (sequential, CSV)")
     parser.add_argument("--hall", required=True, help="Hall key from config/pscube.json")
-    parser.add_argument("--dates", required=True, nargs="+", help="前日 or YYYYMMDD (spaces/commas)")
-    parser.add_argument("--machine-names", required=True, nargs="+",
-                        help="Exact machine names or 店舗にある全ジャグラー")
-    selection = parser.add_mutually_exclusive_group(required=True)
-    selection.add_argument("--all-units", action="store_true")
+    parser.add_argument("--dates", default=["前日"], nargs="+",
+                        help="前日 or YYYYMMDD (spaces/commas; default: 前日)")
+    parser.add_argument("--machine-names", default=[ALL_JUGGLERS], nargs="+",
+                        help="Exact machine names or 店舗にある全ジャグラー (default)")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--all-units", action="store_true", help="All units (default)")
     selection.add_argument("--limit", type=int, help="First N units per machine")
-    parser.add_argument("--annotate", action="store_true")
+    parser.add_argument("--annotate", action=argparse.BooleanOptionalAction, default=True,
+                        help="Save annotated graphs (default: enabled; disable with --no-annotate)")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit <= 0:
@@ -92,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
                     stage = "unit_validation"
                     context = {"business_date": day.isoformat(), "machine_name": machine.machine_name}
                     try:
-                        units = select_units(machine, limit=args.limit, all_units=args.all_units)
+                        units = select_units(machine, limit=args.limit, all_units=args.limit is None)
                         report = validate_units(collector, hall_url, machine, day, units, output,
                                                 directory, force=args.force, annotate=args.annotate)
                         reports.append({**context, **report})

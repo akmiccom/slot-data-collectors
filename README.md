@@ -165,17 +165,13 @@ python -m jobs.validate_pscube_units `
 ### 店舗のジャグラー系を一括検証
 
 ```powershell
-python -m jobs.validate_pscube_hall `
-  --hall yasuda5 `
-  --dates 前日 `
-  --machine-names 店舗にある全ジャグラー `
-  --all-units `
-  --annotate
+python -m jobs.validate_pscube_hall --hall yasuda5
 ```
 
-`前日`は実行時の日本時間で解決します。機種一覧の名前に「ジャグラー」を含む機種を選び、逐次取得します。
+店舗指定だけで、前日・全ジャグラー・全台を逐次取得し、注釈画像も保存します。
+`前日`は実行時の日本時間で解決します。機種一覧の名前に「ジャグラー」を含む機種を選びます。
 `--dates 20261225,20261226`や`--machine-names "マイジャグラーＶ" "ゴーゴージャグラー３"`も指定できます。
-少数台で確認する場合は`--all-units`を`--limit 3`へ変更します。
+少数台で確認する場合は`--limit 3`、注釈画像が不要なら`--no-annotate`を追加します。
 保存先と再開動作は単機種CLIと共通です。解析未成功・データなしは次へ進み、403/429では全体を停止します。
 詳細は[店舗一括検証CLI](docs/pscube/validation.md#店舗一括検証cli)を参照してください。
 

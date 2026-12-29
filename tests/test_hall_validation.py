@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 import json
 from unittest.mock import MagicMock
 
@@ -121,7 +121,40 @@ def test_bad_date_before_http(setup_cli):
     collector.collect_machines.assert_not_called()
 
 
-def test_unit_selection_required():
+def test_hall_only_defaults(setup_cli, monkeypatch):
+    collector, validate = setup_cli
+    collector.collect_machines.return_value.append(machine("other"))
+    validate.return_value = report()
+
+    class FixedDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            assert tz == cli.JST
+            return cls(2027, 1, 1, 0, 1, tzinfo=tz)
+
+    monkeypatch.setattr(cli, "datetime", FixedDatetime)
+    assert cli.main(["--hall", "sample"]) == 0
+    assert validate.call_count == 2
+    for call in validate.call_args_list:
+        assert call.args[3] == date(2026, 12, 31)
+        assert call.args[4] == ["0100"]
+        assert call.kwargs["annotate"] is True
+
+
+def test_default_overrides(setup_cli):
+    collector, validate = setup_cli
+    collector.collect_machines.return_value = [
+        PscubeMachine(None, "other", 2, 0, 2, "sample", ["0100", "0101"], None)]
+    validate.return_value = report()
+    assert cli.main(["--hall", "sample", "--dates", "20261225", "--machine-names", "other",
+                     "--limit", "1", "--no-annotate"]) == 0
+    validate.assert_called_once()
+    assert validate.call_args.args[3] == date(2026, 12, 25)
+    assert validate.call_args.args[4] == ["0100"]
+    assert validate.call_args.kwargs["annotate"] is False
+
+
+def test_unit_selection_exclusive():
     with pytest.raises(SystemExit) as error:
-        cli.main(args()[:-2])
+        cli.main(["--hall", "sample", "--all-units", "--limit", "1"])
     assert error.value.code == 2
