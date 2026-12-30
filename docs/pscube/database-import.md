@@ -101,6 +101,41 @@ DBへ送る直前にも既存台を再確認し、100件ごとに`resolution=ign
 終了コードは0=計画／登録成功、2=不足列・未解決機種により登録不可、1=設定・CSV・DBエラーです。
 HTTP失敗はstage・例外型・statusだけをログに出し、レスポンス本文やキーは記録しません。
 
+## 取得・登録状況の確認
+
+```powershell
+python -m jobs.status_pscube_data --env-file ../Slot-Data-Analysis/.env
+python -m jobs.status_pscube_data --hall yasuda9 yasuda_nakajuku --dates 20261226,20261229 --env-file ../Slot-Data-Analysis/.env
+python -m jobs.status_pscube_data --local-only
+```
+
+店舗省略時は全設定店舗、日付省略時は対象店舗のCSVに存在する営業日と日本時間の前日を表示します。
+指定日のCSVがない場合もエラー終了せず「CSVなし」の行を表示します。
+表示対象外の過去にDBだけのデータがある場合は`--dates`で営業日を指定して確認できます。
+
+| 表示列 | 意味 |
+| --- | --- |
+| 保存 | CSVに存在する台数。完全重複は除外し、同じ台で値が競合するCSVはエラー |
+| 成功 / 未成功 | CSVのstatus=success / それ以外の件数 |
+| DB総台数 | 同じ店舗・営業日のDB台数。CSVにない台や他ソースも含む |
+| DB一致 | CSVと同じ店舗・営業日・台番号がDBにある件数。取得元・値が同じという意味ではない |
+| 未登録 | CSVの台のうちDBに存在しない件数。取得・解析未成功も含む |
+| 追加候補 | high判定・必要値・機種対応を確認できた未登録の台数 |
+| 状態 | 登録済、追加候補あり、未成功等あり、機種対応待ち、DB列不足、CSVなし等 |
+
+「追加候補」があっても、未解決機種や不足列等があれば登録CLIはその実行を止めます。
+保存台がすべてDBに存在する場合は状態を「登録済」とします。未解決機種名はCSV/JSONの詳細には残ります。
+店舗指定・日付指定ごとの件数表示であり、実際の設置全台を取得できた保証ではありません。
+CSVの台番号文字列は保持し、DBとの照合時に既存integerキーへ変換します。
+DBに複数モデルの同じ台がある場合、表示件数は台番号の重複を除いた数です。
+
+一覧はUTF-8 BOM付きの`debug/pscube/status/latest.csv`へ保存します。`--output`で保存先を変更できます。
+CSVと`--format json`ではDB一致のうちsource=pscubeの件数`db_pscube_matches`や未解決機種名等も確認できます。
+既存のsource=NULLをPScubeと推測して数えることはありません。
+DB障害時はローカル取得件数を残し、DB件数は空欄（画面では`-`）、JSONではnullです。
+エラー本文や接続情報は表示せず、原因の例外型だけを表示します。
+`--local-only`はDBに接続しません。取得CLI・登録CLIは呼び出さず、DBへの書き込み経路もありません。
+
 ## 初回dry-run
 
 2026-12-29にYASUDA5・2026-12-25の80行を読み取り専用で照合しました。

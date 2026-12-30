@@ -101,6 +101,11 @@ class SupabaseStore:
             raise DatabaseError()
         return {row["unit_no"] for row in rows}
 
+    def result_rows(self, hall_id: int, day: str, *, include_source: bool = True) -> list[dict[str, object]]:
+        return self._select("results", {"select": "unit_no,source" if include_source else "unit_no",
+                                        "hall_id": f"eq.{hall_id}", "date": "eq." + day,
+                                        "order": "unit_no.asc,model_id.asc"})
+
     def insert_missing(self, records: list[dict[str, object]]) -> int:
         """Do nothing on existing primary keys; never update an existing row."""
         inserted = 0

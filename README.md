@@ -192,6 +192,18 @@ python -m jobs.import_pscube_results --hall yasuda5 --dates 20261225 `
 DB側の変更は[Slot-Data-Analysis-DB](https://github.com/akmiccom/Slot-Data-Analysis-DB)で管理します。
 詳細と制約は[DB登録](docs/pscube/database-import.md)を参照してください。
 
+### 取得済み・DB登録済みの確認
+
+```powershell
+python -m jobs.status_pscube_data --env-file ../Slot-Data-Analysis/.env
+```
+
+全設定店舗について、保存されている営業日と前日の「保存・成功・未成功・DB総台数・DB一致・未登録・追加候補」を一覧表示します。
+結果は`debug/pscube/status/latest.csv`にも保存します。
+`--hall yasuda9 --dates 20261229`で対象を絞れます。`--local-only`ならDBに接続せず取得状況だけを確認します。
+CSVがない日は「CSVなし」、DBを確認できないときは件数を`-`で表示します。
+確認コマンドからWeb取得やDB登録は行いません。項目の意味は[取得・登録状況の確認](docs/pscube/database-import.md#取得登録状況の確認)を参照してください。
+
 ## データソース追加と今後
 
 同じシステムを使う店舗は同じcollectorを共有し、店舗ごとのURLやIDは呼び出し側の設定として扱います。

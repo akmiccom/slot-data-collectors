@@ -27,6 +27,17 @@ def canonical_name(name: str) -> str:
     return "".join(unicodedata.normalize("NFKC", name).split())
 
 
+def load_model_aliases(path: Path) -> dict[str, str]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("models"), dict):
+        raise ValueError("Invalid model mapping")
+    aliases = data["models"]
+    if any(not isinstance(k, str) or not k.strip() or not isinstance(v, str) or not v.strip()
+           for k, v in aliases.items()):
+        raise ValueError("Invalid model alias")
+    return aliases
+
+
 def load_rows(root: Path, hall: PscubeHall, days: list[str]) -> list[dict[str, str]]:
     parts = urlsplit(hall.base_url)
     rows: list[dict[str, str]] = []
@@ -115,15 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         hall = get_hall(args.hall)
         days = [day.isoformat() for day in resolve_dates(args.dates)]
         rows = load_rows(args.input_root, hall, days)
-        aliases: dict[str, str] = {}
-        if args.mapping_file:
-            data = json.loads(args.mapping_file.read_text(encoding="utf-8"))
-            if not isinstance(data, dict) or not isinstance(data.get("models"), dict):
-                raise ValueError("Invalid model mapping")
-            aliases = data["models"]
-            if any(not isinstance(k, str) or not k.strip() or not isinstance(v, str) or not v.strip()
-                   for k, v in aliases.items()):
-                raise ValueError("Invalid model alias")
+        aliases = load_model_aliases(args.mapping_file)
         settings = DatabaseSettings.from_file(args.env_file)
         now = datetime.now(timezone.utc)
         output = args.output or ROOT / "debug/pscube/import" / hall.key / f"{now:%Y%m%d_%H%M%S_%f}_plan.json"
