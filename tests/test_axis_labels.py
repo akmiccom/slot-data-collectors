@@ -84,6 +84,24 @@ def test_plain_numeric_templates(tmp_path):
     assert result.selected_profile == profile
 
 
+def test_ten_thousand_scale_without_unit_specific_rules(tmp_path):
+    profile = GraphProfile(10000, -2000, 2000)
+    path = labeled_fixture(tmp_path / "large.png", profile, variant=-1)
+    for unit in ("0039", "9999"):
+        result = estimate_graph(path, DAY, unit)
+        assert result.selected_profile == profile
+        assert result.estimated_medal == 3055
+        assert result.confidence == "high"
+        assert [label.recognized_value for label in result.axis_labels] == [10000,8000,6000,4000,2000,0,-2000]
+
+
+def test_unknown_shifted_two_thousand_scale(tmp_path):
+    profile = GraphProfile(8000, -4000, 2000)
+    result = estimate_graph(labeled_fixture(tmp_path / "unknown_large.png", profile), DAY, "0039")
+    assert result.estimated_medal is None
+    assert "axis profile ambiguous or unknown profile" in result.warnings
+
+
 def test_equal_template_scores_are_ambiguous(tmp_path, monkeypatch):
     path = labeled_fixture(tmp_path/"ambiguous.png", CONFIRMED_PROFILES[3])
     templates = axis_labels._templates()

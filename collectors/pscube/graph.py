@@ -107,7 +107,8 @@ def _gray(pixel: tuple[int, int, int]) -> bool:
 CONFIRMED_PROFILES = (GraphProfile(), GraphProfile(1500, -1500, 500), GraphProfile(3000, 0, 500),
                       GraphProfile(2500, -500, 500), GraphProfile(1000, -2000, 500),
                       GraphProfile(500, -2500, 500), GraphProfile(6000, 0, 1000),
-                      GraphProfile(2000, -1000, 500), GraphProfile(3000, -3000, 1000))
+                      GraphProfile(2000, -1000, 500), GraphProfile(3000, -3000, 1000),
+                      GraphProfile(10000, -2000, 2000))
 
 
 def _colored(pixel: tuple[int, int, int]) -> bool:
