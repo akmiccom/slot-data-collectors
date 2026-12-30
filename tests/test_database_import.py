@@ -132,15 +132,19 @@ def test_dry_run_never_writes(run_cli, capsys):
     assert "private-key" not in path.read_text(encoding="utf-8") + capsys.readouterr().out
 
 
-def test_cli_uses_confirmed_default_alias(run_cli):
+@pytest.mark.parametrize("source_name,db_name,model_id", [
+    ("アイムジャグラーＥＸ", "アイムジャグラーEX-TP", 9),
+    ("ジャグラーガールズＳＳ", "ジャグラーガールズ", 2),
+])
+def test_cli_uses_confirmed_default_alias(run_cli, source_name, db_name, model_id):
     store, arguments, path = run_cli
-    source = row(machine_name="アイムジャグラーＥＸ")
+    source = row(machine_name=source_name)
     write_rows(Path(arguments[arguments.index("--input-root") + 1]) / "machine/20261228_validation.csv", [source])
-    store.models.return_value = [{"model_id": 9, "name": "アイムジャグラーEX-TP"}]
+    store.models.return_value = [{"model_id": model_id, "name": db_name}]
     assert cli.main(arguments) == 0
     plan = json.loads(path.read_text(encoding="utf-8"))
     assert plan["unresolved_models"] == []
-    assert plan["records"][0]["model_id"] == 9
+    assert plan["records"][0]["model_id"] == model_id
     store.insert_missing.assert_not_called()
 
 
