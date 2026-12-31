@@ -185,9 +185,15 @@ def estimate_graph(path: Path, day: date, unit: str, profile: GraphProfile | Non
     # A solid boundary frame is not a second zero when an emphasized dashed
     # interior grid is present. Keep ambiguous solid/solid fixtures rejected.
     coverage_by_row = [sum(_gray(pixels[x, y]) for x in range(sx, ex)) / (ex - sx) for y in grid]
+    # A solid boundary can be partly hidden by the trace. Its remaining gray
+    # pixels are still bright, but colored coverage must not turn it into a
+    # second emphasized zero line when an interior dashed zero is visible.
+    boundary_coverage = {i: sum(_gray(pixels[x, grid[i]]) or _colored(pixels[x, grid[i]])
+                               for x in range(sx, ex)) / (ex - sx)
+                         for i in (0, len(grid) - 1)}
     if any(0 < i < len(grid) - 1 and coverage_by_row[i] < .9 for i in emphasized):
         emphasized = [i for i in emphasized
-                      if 0 < i < len(grid) - 1 or coverage_by_row[i] < .9]
+                      if 0 < i < len(grid) - 1 or boundary_coverage[i] < .9]
     if profile is None:
         result.axis_labels = recognize_axis_labels(image, left, grid)
         values = [label.recognized_value for label in result.axis_labels]

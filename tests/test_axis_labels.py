@@ -181,3 +181,24 @@ def test_profile_l_does_not_infer_missing_negative_labels(tmp_path,missing):
     path = labeled_fixture(tmp_path/'missing_l.png',GraphProfile(2000,-4000,1000),missing=missing)
     result = estimate_graph(path, DAY, '0781')
     assert result.estimated_medal is None and result.confidence == 'low'
+
+
+def test_trace_on_solid_bottom_frame_is_not_a_second_zero(tmp_path):
+    profile = GraphProfile(3000,-3000,1000)
+    path = labeled_fixture(tmp_path/'clipped_bottom.png',profile)
+    with Image.open(path) as source:
+        image = source.copy()
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((80,21,799,675),fill='black')
+    for i,y in enumerate((20,129,238,348,457,567)):
+        for x in range(80,780,10):
+            draw.line((x,y,min(x+5,780),y),fill='white' if i==3 else (123,123,123))
+    draw.line((80,676,780,676),fill='white')
+    draw.line([(80,348),(300,400),(600,600),(697,676),(779,676)],fill=(250,110,220),width=2)
+    image.save(path)
+    result = estimate_graph(path,DAY,'0795')
+    assert result.selected_profile == profile
+    assert result.zero_y == 348 and result.axis_recognition_confidence == 'high'
+    assert result.estimated_medal is None and result.confidence == 'low'
+    assert 'Line may be clipped vertically.' in result.warnings
+    assert 'axis labels inconsistent' not in result.warnings
