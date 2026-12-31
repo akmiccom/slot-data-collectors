@@ -140,6 +140,7 @@ fixtureにもCookie・トークン・個人情報や非公開データを含め�
 
 ```powershell
 python -m jobs.manage_pscube_units --hall yasuda5 --urls --units 0091
+python -m jobs.manage_pscube_units --refresh  # pscube.json の全店舗マスターを逐次更新（通信あり）
 python -m jobs.validate_pscube_hall --hall yasuda5 --mode direct --dry-run
 python -m jobs.validate_pscube_hall --hall yasuda5 --mode direct
 ```

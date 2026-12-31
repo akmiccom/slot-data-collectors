@@ -44,7 +44,17 @@ python -m jobs.manage_pscube_units --hall yasuda5 --urls --units 0091
 ```powershell
 python -m jobs.manage_pscube_units --hall yasuda9 --refresh --dry-run
 python -m jobs.manage_pscube_units --hall yasuda9 --refresh
+
+# config/pscube.json の全店舗を順番に更新
+python -m jobs.manage_pscube_units --refresh
 ```
+
+`--refresh` で `--hall` を省略すると店舗マスターの全店舗を設定順に更新します。
+同じHTTPクライアントで店舗間も通信間隔を維持します。店舗ごとの件数・成否・HTTP回数をJSONに出力し、
+通常の失敗は次店舗へ進みますが、403/429では残りの店舗も停止します。完了済み店舗の保存結果は保持します。
+`--dry-run` の併用では全店舗を取得して結果を表示し、マスターは書き込みません。
+`--from-json`・`--show`・`--urls` は引き続き `--hall` が必要です。
+全店舗更新では単一ファイル指定の `--master` は使用できません。
 
 `--refresh --dry-run` も通信します（保存だけを省略）。日次取得とは分離し、設置変更時に実行してください。
 `--master PATH` で検証用マスターを指定できます。店舗キーの不一致や整数台番号は拒否します。

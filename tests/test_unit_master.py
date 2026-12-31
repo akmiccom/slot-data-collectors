@@ -1,6 +1,7 @@
 from dataclasses import replace
 from datetime import date
 import json
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -9,6 +10,8 @@ from collectors.pscube.models import PscubeMachine, PscubeMachinePage
 from collectors.pscube.unit_master import (UnitEntry, UnitMaster, build_master, from_json_files,
                                          master_payload, read_master, select_entries, write_json)
 from jobs import manage_pscube_units as cli
+from common.exceptions import FetchError
+from collectors.pscube.metrics import RequestMetrics
 
 HALL = PscubeHall("sample", "Sample", "abc", "https://example.invalid/h/abc/")
 NOW = "2026-12-31T00:00:00+00:00"
@@ -111,3 +114,67 @@ def test_import_keeps_only_parsed_fields(tmp_path):
     path.write_text(json.dumps(payload), encoding="utf-8")
     result = from_json_files(HALL, [path], NOW)
     assert "fixture-secret" not in json.dumps(master_payload(result))
+
+
+@pytest.mark.parametrize("dry", [False, True])
+def test_refresh_without_hall_uses_config_and_one_sequential_client(tmp_path, monkeypatch, capsys, dry):
+    halls = [HALL, replace(HALL, key="second"), replace(HALL, key="third")]
+    monkeypatch.setattr(cli, "load_halls", lambda: {h.key: h for h in halls})
+    monkeypatch.setattr(cli, "MASTER_ROOT", tmp_path)
+    monkeypatch.setattr(cli, "load_dotenv", lambda *args: None)
+    client = MagicMock()
+    client.metrics = RequestMetrics()
+    factory = MagicMock()
+    factory.return_value.__enter__.return_value = client
+    monkeypatch.setattr(cli, "PscubeClient", factory)
+    visited = []
+    def pages(url):
+        visited.append(url)
+        client.metrics.record(url)
+        return [page([machine()])]
+    collector = MagicMock()
+    collector.iter_machine_pages.side_effect = pages
+    monkeypatch.setattr(cli, "PscubeCollector", lambda value: collector)
+    assert cli.main(["--refresh"] + (["--dry-run"] if dry else [])) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert visited == [h.machine_list_url() for h in halls]
+    assert factory.call_count == 1
+    assert result["metrics"]["http_requests_total"] == 3
+    assert all(r["metrics"]["http_requests_total"] == 1 for r in result["reports"])
+    for hall in halls:
+        assert (tmp_path / f"{hall.key}.json").exists() is not dry
+
+
+@pytest.mark.parametrize("code, expected", [(403, 2), (429, 2), (500, 3)])
+def test_refresh_all_preserves_completed_files_and_stops_on_refusal(tmp_path, monkeypatch, capsys, code, expected):
+    halls = [HALL, replace(HALL, key="second"), replace(HALL, key="third")]
+    monkeypatch.setattr(cli, "load_halls", lambda: {h.key: h for h in halls})
+    monkeypatch.setattr(cli, "MASTER_ROOT", tmp_path)
+    monkeypatch.setattr(cli, "load_dotenv", lambda *args: None)
+    client = MagicMock()
+    client.metrics = RequestMetrics()
+    factory = MagicMock()
+    factory.return_value.__enter__.return_value = client
+    monkeypatch.setattr(cli, "PscubeClient", factory)
+    collector = MagicMock()
+    collector.iter_machine_pages.side_effect = [
+        [page([machine()])], FetchError("fixture-secret", status_code=code), [page([machine()])]]
+    monkeypatch.setattr(cli, "PscubeCollector", lambda value: collector)
+    old = tmp_path / "second.json"
+    write_json(old, master_payload(UnitMaster("second", NOW, [])))
+    before = old.read_bytes()
+    assert cli.main(["--refresh"]) == 1
+    result = json.loads(capsys.readouterr().out)
+    assert collector.iter_machine_pages.call_count == expected
+    assert (tmp_path / f"{HALL.key}.json").exists()
+    assert old.read_bytes() == before
+    assert result["stopped"] is (code in (403, 429))
+    assert result["not_processed_halls"] == (["third"] if expected == 2 else [])
+    assert "fixture-secret" not in json.dumps(result)
+
+
+@pytest.mark.parametrize("args", [["--show"], ["--from-json", "input.json"], ["--refresh", "--master", "single.json"]])
+def test_hall_omission_is_only_for_refresh(args):
+    with pytest.raises(SystemExit) as error:
+        cli.main(args)
+    assert error.value.code == 2
