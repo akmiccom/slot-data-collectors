@@ -107,8 +107,12 @@ def test_zero_line_contradiction(tmp_path):
     assert "axis labels inconsistent" in result.warnings
 
 
-def test_unknown_mathematically_consistent_profile(tmp_path):
+def test_unknown_mathematically_consistent_profile(tmp_path, monkeypatch):
     profile = GraphProfile(4000,-2000,1000)
+    # This range is now confirmed; explicitly remove it to retain coverage of
+    # mathematically consistent labels whose range has not been registered.
+    monkeypatch.setattr('collectors.pscube.graph.CONFIRMED_PROFILES',
+                        tuple(p for p in CONFIRMED_PROFILES if p != profile))
     result = estimate_graph(labeled_fixture(tmp_path/"unknown.png", profile), DAY, "0001")
     assert result.selected_profile is None and result.estimated_medal is None
     assert "axis profile ambiguous or unknown profile" in result.warnings
@@ -147,3 +151,17 @@ def test_equal_template_scores_are_ambiguous(tmp_path, monkeypatch):
     result = estimate_graph(path, DAY, "0001")
     assert result.axis_labels[0].recognized_value is None
     assert result.selected_profile is None and result.estimated_medal is None
+
+
+def test_profile_k_observed_3000_variant(tmp_path):
+    profile = GraphProfile(4000,-2000,1000)
+    path = labeled_fixture(tmp_path/'profile_k.png',profile,variant=-1)
+    result = estimate_graph(path, DAY, '0011')
+    assert [label.recognized_value for label in result.axis_labels] == [4000,3000,2000,1000,0,-1000,-2000]
+    assert result.selected_profile == profile and result.confidence == 'high'
+
+
+def test_profile_k_does_not_infer_missing_3000_label(tmp_path):
+    path = labeled_fixture(tmp_path/'missing_k.png',GraphProfile(4000,-2000,1000),missing=1)
+    result = estimate_graph(path, DAY, '0011')
+    assert result.estimated_medal is None and result.confidence == 'low'
