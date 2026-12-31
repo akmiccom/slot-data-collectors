@@ -165,3 +165,19 @@ def test_profile_k_does_not_infer_missing_3000_label(tmp_path):
     path = labeled_fixture(tmp_path/'missing_k.png',GraphProfile(4000,-2000,1000),missing=1)
     result = estimate_graph(path, DAY, '0011')
     assert result.estimated_medal is None and result.confidence == 'low'
+
+
+def test_profile_l_observed_negative_label_variants(tmp_path):
+    profile = GraphProfile(2000,-4000,1000)
+    path = labeled_fixture(tmp_path/'profile_l.png',profile,variant=-1)
+    result = estimate_graph(path, DAY, '0781')
+    assert [label.recognized_value for label in result.axis_labels] == [2000,1000,0,-1000,-2000,-3000,-4000]
+    assert result.selected_profile == profile and result.confidence == 'high'
+    assert result.estimated_medal < 0
+
+
+@pytest.mark.parametrize('missing',[4,5,6])
+def test_profile_l_does_not_infer_missing_negative_labels(tmp_path,missing):
+    path = labeled_fixture(tmp_path/'missing_l.png',GraphProfile(2000,-4000,1000),missing=missing)
+    result = estimate_graph(path, DAY, '0781')
+    assert result.estimated_medal is None and result.confidence == 'low'
