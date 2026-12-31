@@ -17,6 +17,29 @@ python -m jobs.import_pscube_results --hall yasuda5 --dates 20261225 `
 
 ## 接続情報
 
+### 全店舗の一括登録
+
+`--hall` を省略すると `config/pscube.json` の全店舗を設定順に処理します。
+日付省略時はバッチ開始時のJST前日を全店舗に適用します。
+
+```powershell
+# 全店舗・前日分を確認（DB書込みなし）
+python -m jobs.import_pscube_results --env-file ../Slot-Data-Analysis/.env
+
+# 全店舗・前日分の未登録データを追加
+python -m jobs.import_pscube_results --env-file ../Slot-Data-Analysis/.env --apply
+
+# 複数日を一括登録
+python -m jobs.import_pscube_results --dates 20261228,20261229,20261230 --env-file ../Slot-Data-Analysis/.env --apply
+```
+
+各店舗で既存の計画作成・検証・追加専用登録・登録後確認を行い、店舗ごとの結果JSONに続いて全体の終了コード一覧を表示します。
+取得CSVがない店舗や未対応機種等で失敗した店舗があっても、次の店舗へ進みます。
+成功済み店舗を巻き戻す全店舗トランザクションではありません。再実行時は既存行をスキップします。
+終了コードは全店舗正常なら0、失敗があれば1、失敗がなく登録ブロックがあれば2です。
+計画JSONは従来どおり店舗別フォルダへ保存します。単一ファイルへの `--output` は `--hall` 指定時のみ使用できます。
+このコマンドは保存済みCSVを使用し、PScubeサイトからの取得は行いません。
+
 `--env-file`に指定したファイル（省略時はこのリポジトリの`.env`）から`SUPABASE_URL`と
 `SUPABASE_SECRET_KEY`（未設定なら`SUPABASE_SERVICE_ROLE_KEY`）を読みます。
 OS環境変数や他の`.env`と混ぜず、指定ファイルを接続先の正本とします。

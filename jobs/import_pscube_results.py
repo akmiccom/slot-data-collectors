@@ -10,7 +10,7 @@ import sys
 import unicodedata
 from urllib.parse import urlsplit
 
-from collectors.pscube.config import get_hall, PscubeHall
+from collectors.pscube.config import get_hall, load_halls, PscubeHall
 from collectors.pscube.normalize import normalize_validation_row
 from collectors.pscube.validation import read_rows
 from common.exceptions import CollectorError
@@ -108,9 +108,9 @@ def build_plan(store: SupabaseStore, hall: PscubeHall, rows: list[dict[str, str]
             "missing_schema_columns": missing, "records": ready}
 
 
-def main(argv: list[str] | None = None) -> int:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Import saved PScube CSVs (default: read-only dry run)")
-    parser.add_argument("--hall", required=True, help="Configured hall key")
+    parser.add_argument("--hall", help="Configured hall key (omit for all halls in config/pscube.json)")
     parser.add_argument("--dates", nargs="+", default=["前日"], help="前日 or YYYYMMDD (spaces/commas)")
     parser.add_argument("--env-file", type=Path, default=ROOT / ".env",
                         help="Explicit DB env file; no credentials are copied")
@@ -120,7 +120,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, help="Plan JSON path (under debug by default)")
     parser.add_argument("--apply", action="store_true", help="Insert missing rows after all checks pass")
     args = parser.parse_args(argv)
-    configure_logging()
+    if args.hall is None and args.output is not None:
+        parser.error("--output requires --hall; batch plans use separate hall directories")
+    return args
+
+
+def import_one(args: argparse.Namespace) -> int:
+    """Execute the established plan/insert/verify workflow for one hall."""
     stage = "configuration"
     try:
         hall = get_hall(args.hall)
@@ -157,6 +163,33 @@ def main(argv: list[str] | None = None) -> int:
             "source": "pscube", "stage": stage, "error_type": type(error).__name__,
             "status_code": getattr(error, "status_code", None), "status": "failure"})
         return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_arguments(argv)
+    configure_logging()
+    if args.hall is not None:
+        return import_one(args)
+    try:
+        halls = load_halls()
+        if not halls:
+            raise ValueError("No configured halls")
+        # Resolve yesterday once so a batch spanning midnight uses one date.
+        dates = [day.strftime("%Y%m%d") for day in resolve_dates(args.dates)]
+    except (ValueError, OSError) as error:
+        logging.getLogger("slot_collectors.database").error("pscube_import_failed", extra={
+            "source": "pscube", "stage": "configuration", "error_type": type(error).__name__,
+            "status": "failure"})
+        return 1
+    reports = []
+    for hall in halls:
+        single = argparse.Namespace(**{**vars(args), "hall": hall, "dates": dates})
+        code = import_one(single)
+        reports.append({"hall": hall, "exit_code": code})
+    code = 1 if any(r["exit_code"] == 1 for r in reports) else 2 if any(r["exit_code"] for r in reports) else 0
+    sys.stdout.write(json.dumps({"scope": "all_halls", "mode": "apply" if args.apply else "dry_run",
+        "dates": dates, "reports": reports, "exit_code": code}, ensure_ascii=False, indent=2) + "\n")
+    return code
 
 
 if __name__ == "__main__":

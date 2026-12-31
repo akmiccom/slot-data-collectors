@@ -10,6 +10,11 @@ PScubeの検証CSVから`SlotResult`への変換と、Supabaseへの追加専用
 
 ## 役割分担
 
+全店舗の前日分をDBへ追加する場合は
+`python -m jobs.import_pscube_results --env-file ../Slot-Data-Analysis/.env --apply`
+を使用します。`--hall` 省略時は `config/pscube.json` の全店舗を逐次処理し、
+`--apply` を外すと登録前確認になります。詳細は[DB登録](docs/pscube/database-import.md)を参照してください。
+
 | リポジトリ・サービス | 責務 |
 | --- | --- |
 | slot-data-collectors | Webからの取得・解析・標準化 |

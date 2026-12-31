@@ -18,6 +18,45 @@ NOW = datetime(2026, 12, 29, tzinfo=timezone.utc)
 HALL = PscubeHall("sample", "Sample Hall", "sample", "https://example.invalid/h/sample/")
 
 
+@pytest.mark.parametrize("codes, expected", [([0, 0, 0], 0), ([0, 2, 0], 2), ([1, 2, 0], 1)])
+@pytest.mark.parametrize("apply", [False, True])
+def test_batch_uses_config_and_continues_after_failure(monkeypatch, capsys, codes, expected, apply):
+    monkeypatch.setattr(cli, "load_halls", lambda: dict.fromkeys(["one", "two", "three"], HALL))
+    monkeypatch.setattr(cli, "configure_logging", lambda: None)
+    single = MagicMock(side_effect=codes)
+    monkeypatch.setattr(cli, "import_one", single)
+    argv = ["--dates", "20261228,20261229", "--env-file", "explicit.env"]
+    if apply:
+        argv.append("--apply")
+    assert cli.main(argv) == expected
+    calls = [call.args[0] for call in single.call_args_list]
+    assert [args.hall for args in calls] == ["one", "two", "three"]
+    assert all(args.dates == ["20261228", "20261229"] and args.apply is apply
+               and args.env_file == Path("explicit.env") for args in calls)
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["reports"] == [{"hall": hall, "exit_code": code}
+                                  for hall, code in zip(["one", "two", "three"], codes)]
+
+
+def test_batch_resolves_default_yesterday_once(monkeypatch, capsys):
+    from datetime import date
+    resolve = MagicMock(return_value=[date(2026, 12, 30)])
+    monkeypatch.setattr(cli, "resolve_dates", resolve)
+    monkeypatch.setattr(cli, "load_halls", lambda: {"one": HALL, "two": HALL})
+    monkeypatch.setattr(cli, "configure_logging", lambda: None)
+    single = MagicMock(return_value=0)
+    monkeypatch.setattr(cli, "import_one", single)
+    assert cli.main([]) == 0
+    resolve.assert_called_once_with(["前日"])
+    assert all(call.args[0].dates == ["20261230"] for call in single.call_args_list)
+
+
+def test_batch_output_cannot_overwrite_other_hall_plan():
+    with pytest.raises(SystemExit) as error:
+        cli.main(["--output", "shared.json"])
+    assert error.value.code == 2
+
+
 def row(**changes):
     value = {key: "" for key in FIELDS}
     value.update(hall_host="example.invalid", hall_path="/h/sample", business_date="2026-12-28",
