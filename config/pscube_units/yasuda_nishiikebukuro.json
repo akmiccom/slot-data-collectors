@@ -1,7 +1,888 @@
 {
   "schema_version": 1,
   "hall_key": "yasuda_nishiikebukuro",
-  "updated_at": "2026-12-31T00:53:26.075108+00:00",
-  "units": [],
-  "source_business_date": null
+  "updated_at": "2026-12-31T01:09:51.673127+00:00",
+  "units": [
+    {
+      "unit_no": "0272",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0273",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0274",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0275",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0276",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0277",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0278",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0279",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0288",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0289",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0290",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0291",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0292",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0293",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0294",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0295",
+      "machine_name": "ネオアイムジャグラーＥＸ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "97b402f7a921ade679cad027c795b882",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0242",
+      "machine_name": "沖ドキ！ＧＯＬＤ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fd99a1e5ea7f9e043755ddec1716ff5e",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0243",
+      "machine_name": "沖ドキ！ＧＯＬＤ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fd99a1e5ea7f9e043755ddec1716ff5e",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0244",
+      "machine_name": "沖ドキ！ＧＯＬＤ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fd99a1e5ea7f9e043755ddec1716ff5e",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0245",
+      "machine_name": "沖ドキ！ＧＯＬＤ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fd99a1e5ea7f9e043755ddec1716ff5e",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0246",
+      "machine_name": "沖ドキ！ＧＯＬＤ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fd99a1e5ea7f9e043755ddec1716ff5e",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0247",
+      "machine_name": "沖ドキ！ＧＯＬＤ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fd99a1e5ea7f9e043755ddec1716ff5e",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0248",
+      "machine_name": "沖ドキ！ＧＯＬＤ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fd99a1e5ea7f9e043755ddec1716ff5e",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0249",
+      "machine_name": "沖ドキ！ＧＯＬＤ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fd99a1e5ea7f9e043755ddec1716ff5e",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0265",
+      "machine_name": "ゴーゴージャグラー３",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "df0dbb36bf208a6596e4f0e67647d002",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0266",
+      "machine_name": "ゴーゴージャグラー３",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "df0dbb36bf208a6596e4f0e67647d002",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0267",
+      "machine_name": "ゴーゴージャグラー３",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "df0dbb36bf208a6596e4f0e67647d002",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0268",
+      "machine_name": "ゴーゴージャグラー３",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "df0dbb36bf208a6596e4f0e67647d002",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0269",
+      "machine_name": "ゴーゴージャグラー３",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "df0dbb36bf208a6596e4f0e67647d002",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0270",
+      "machine_name": "ゴーゴージャグラー３",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "df0dbb36bf208a6596e4f0e67647d002",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0271",
+      "machine_name": "ゴーゴージャグラー３",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "df0dbb36bf208a6596e4f0e67647d002",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0256",
+      "machine_name": "ファンキージャグラー２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "cea829568983e5724bfbda34d216902c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0257",
+      "machine_name": "ファンキージャグラー２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "cea829568983e5724bfbda34d216902c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0258",
+      "machine_name": "ファンキージャグラー２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "cea829568983e5724bfbda34d216902c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0259",
+      "machine_name": "ファンキージャグラー２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "cea829568983e5724bfbda34d216902c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0260",
+      "machine_name": "ファンキージャグラー２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "cea829568983e5724bfbda34d216902c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0261",
+      "machine_name": "ファンキージャグラー２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "cea829568983e5724bfbda34d216902c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0312",
+      "machine_name": "Ｌ　東京喰種",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b6f9028635027cd8800d987832f524aa",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0313",
+      "machine_name": "Ｌ　東京喰種",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b6f9028635027cd8800d987832f524aa",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0314",
+      "machine_name": "Ｌ　東京喰種",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b6f9028635027cd8800d987832f524aa",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0315",
+      "machine_name": "Ｌ　東京喰種",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b6f9028635027cd8800d987832f524aa",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0316",
+      "machine_name": "Ｌ　東京喰種",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b6f9028635027cd8800d987832f524aa",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0317",
+      "machine_name": "Ｌ　東京喰種",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b6f9028635027cd8800d987832f524aa",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0250",
+      "machine_name": "マイジャグラーＶＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "f7330573e9fd7a3e1eede04684765d43",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0251",
+      "machine_name": "マイジャグラーＶＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "f7330573e9fd7a3e1eede04684765d43",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0252",
+      "machine_name": "マイジャグラーＶＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "f7330573e9fd7a3e1eede04684765d43",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0253",
+      "machine_name": "マイジャグラーＶＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "f7330573e9fd7a3e1eede04684765d43",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0262",
+      "machine_name": "ハッピージャグラーＶ　ＩＩＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "154ad74e8ccb520e0084543029acddc4",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0263",
+      "machine_name": "ハッピージャグラーＶ　ＩＩＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "154ad74e8ccb520e0084543029acddc4",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0264",
+      "machine_name": "ハッピージャグラーＶ　ＩＩＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "154ad74e8ccb520e0084543029acddc4",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0296",
+      "machine_name": "スマスロ　バジリスク～甲賀忍法帖～ＩＶ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "aa7812c19fc7a27a07c38b01e4676349",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0297",
+      "machine_name": "スマスロ　バジリスク～甲賀忍法帖～ＩＶ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "aa7812c19fc7a27a07c38b01e4676349",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0298",
+      "machine_name": "スマスロ　バジリスク～甲賀忍法帖～ＩＶ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "aa7812c19fc7a27a07c38b01e4676349",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0299",
+      "machine_name": "押忍！番長番付",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "bcebf4b281c8dc8c33421134d5baee06",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0300",
+      "machine_name": "押忍！番長番付",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "bcebf4b281c8dc8c33421134d5baee06",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0301",
+      "machine_name": "押忍！番長番付",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "bcebf4b281c8dc8c33421134d5baee06",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0318",
+      "machine_name": "Ｌパチスロ　ゴジラ対エヴァンゲリオン　２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "d16a3d82c5e6bda0102d023dbfd40267",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0319",
+      "machine_name": "Ｌパチスロ　ゴジラ対エヴァンゲリオン　２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "d16a3d82c5e6bda0102d023dbfd40267",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0320",
+      "machine_name": "Ｌパチスロ　ゴジラ対エヴァンゲリオン　２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "d16a3d82c5e6bda0102d023dbfd40267",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0335",
+      "machine_name": "スマスロ　獣王",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "39594aa621e3237631ba15b9ae5d19ac",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0336",
+      "machine_name": "スマスロ　獣王",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "39594aa621e3237631ba15b9ae5d19ac",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0337",
+      "machine_name": "スマスロ　獣王",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "39594aa621e3237631ba15b9ae5d19ac",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0338",
+      "machine_name": "スマスロ　ミリオンゴッド‐神々の軌跡‐",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "34eebcbbc63ab01c948965f315b37ca8",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0339",
+      "machine_name": "スマスロ　ミリオンゴッド‐神々の軌跡‐",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "34eebcbbc63ab01c948965f315b37ca8",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0340",
+      "machine_name": "スマスロ　ミリオンゴッド‐神々の軌跡‐",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "34eebcbbc63ab01c948965f315b37ca8",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0254",
+      "machine_name": "ジャグラーガールズＳＳ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "f309df626f8fea28053b9080f88835c1",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0255",
+      "machine_name": "ジャグラーガールズＳＳ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": true,
+      "machine_code": "f309df626f8fea28053b9080f88835c1",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0303",
+      "machine_name": "Ｌ　アサルトリリィ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "7bc542ca39bc2d8c7a8fba4d6e2db20c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0304",
+      "machine_name": "Ｌ　アサルトリリィ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "7bc542ca39bc2d8c7a8fba4d6e2db20c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0305",
+      "machine_name": "スマスロ　リコリス・リコイル",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "5081072b7280066f4023507f1ddb422b",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0306",
+      "machine_name": "スマスロ　リコリス・リコイル",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "5081072b7280066f4023507f1ddb422b",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0308",
+      "machine_name": "スマスロ　モンスターハンターライズ：サンブレイク",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "165a1c38a3affee155226a599869e9cb",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0309",
+      "machine_name": "スマスロ　モンスターハンターライズ：サンブレイク",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "165a1c38a3affee155226a599869e9cb",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0310",
+      "machine_name": "スマスロ　甲鉄城のカバネリ　海門（うなと）決戦",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "029b3649f95ce34d3722e45d7bfe35a2",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0311",
+      "machine_name": "スマスロ　甲鉄城のカバネリ　海門（うなと）決戦",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "029b3649f95ce34d3722e45d7bfe35a2",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0323",
+      "machine_name": "スマスロモンキーターンＶ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "463a2cf5eecae9144aebced749fa4659",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0324",
+      "machine_name": "スマスロモンキーターンＶ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "463a2cf5eecae9144aebced749fa4659",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0325",
+      "machine_name": "Ｌ聖闘士星矢　黄金十二宮",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b3acd5061892ab640706ee01b1477431",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0326",
+      "machine_name": "Ｌ聖闘士星矢　黄金十二宮",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b3acd5061892ab640706ee01b1477431",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0329",
+      "machine_name": "スマスロ　魔女と野獣",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "e2f08c239626bd2ffde57d69631aa6ec",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0330",
+      "machine_name": "スマスロ　魔女と野獣",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "e2f08c239626bd2ffde57d69631aa6ec",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0331",
+      "machine_name": "スロット　ソードアート・オンラインＩＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "cbda817478ddf22da08814c4564ac613",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0332",
+      "machine_name": "スロット　ソードアート・オンラインＩＩ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "cbda817478ddf22da08814c4564ac613",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0333",
+      "machine_name": "真打　吉宗",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "52e499413d6d0eff1e1bebc6ee37bf87",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0334",
+      "machine_name": "真打　吉宗",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "52e499413d6d0eff1e1bebc6ee37bf87",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0344",
+      "machine_name": "Ｌパチスロ　革命機ヴァルヴレイヴ２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "c70f6d277add735427f7f2003c4a97a5",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0345",
+      "machine_name": "Ｌパチスロ　革命機ヴァルヴレイヴ２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "c70f6d277add735427f7f2003c4a97a5",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0347",
+      "machine_name": "Ｌ　ソードアート・オンライン　オルタナティブ　ガンゲイル・オンライン",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "27b292cae9351db5384bd8e450eea836",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0348",
+      "machine_name": "Ｌ　ソードアート・オンライン　オルタナティブ　ガンゲイル・オンライン",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "27b292cae9351db5384bd8e450eea836",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0349",
+      "machine_name": "Ｌ戦国乙女５　業火を穿つ宿焔の双刃",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "05e21bf8cf63b4fdfbcac386a361f2d3",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0350",
+      "machine_name": "Ｌ戦国乙女５　業火を穿つ宿焔の双刃",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "05e21bf8cf63b4fdfbcac386a361f2d3",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0280",
+      "machine_name": "スマスロ　サンダーＶ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "6d20d62bcc2aa715eb58d5f469df9174",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0281",
+      "machine_name": "スマスロ　ハナビ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "6e6bdc72d1589f8b781933dc087e946f",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0282",
+      "machine_name": "スマスロ　北斗の拳　転生の章２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fe3ea05483b2954a7289dd3262c1a838",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0283",
+      "machine_name": "スマスロ北斗の拳",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "52bd3ba6555d15aa57324e357c493aeb",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0284",
+      "machine_name": "Ｌパチスロ　喰霊‐零‐Ｒｅ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "d1862b79e59d42ee61ca8b24ba277898",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0285",
+      "machine_name": "Ｌ邪神ちゃんドロップキック",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "0ec1f53533b9f1151ca1e0785e13cc70",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0286",
+      "machine_name": "スマスロ　攻殻機動隊",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "04c00198545f28fd8a4f805a442736ab",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0287",
+      "machine_name": "スマスロ　快盗天使ツインエンジェル２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "ae2d82d38f522a69781bf76c82441aaf",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0302",
+      "machine_name": "いざ！番長",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "fc4a14a4461e3d72f0492fea2a4716a7",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0307",
+      "machine_name": "モグモグ風林火山　大海戦の巻",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "954d9f2a1ca483362e70fc1bd9bc9a70",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0321",
+      "machine_name": "スマスロ　ラグナドール",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "2d48456714055e76de47d46f9d309857",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0322",
+      "machine_name": "スマスロゼーガペインＥＴＲ",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "2bccdd3c53b1dfab30badd0418a3ab3c",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0327",
+      "machine_name": "Ｌ牙狼　闇を照らす者",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "f9b1d757d169159b82060829e41afa23",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0328",
+      "machine_name": "スマスロ　とある魔術の禁書目録２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "5ffc5949f21d89df490bab57c1dc7eb4",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0341",
+      "machine_name": "Ｌ主役は銭形５",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "b888e065c089abe97dd3df1089ee16bc",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0342",
+      "machine_name": "Ｌラブ嬢３～Ｗご指名はいかがですか？～",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "618b0fcd28402e5cb4edf955825e81d2",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0343",
+      "machine_name": "Ｌパチスロ　炎炎ノ消防隊２",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "3c9a5b1ed1a087bdcb454418b51486a3",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0346",
+      "machine_name": "パチスロ　かぐや様は告らせたい",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "198cfe5c6db4c9f9ecb672cf6395c067",
+      "rate": 21.74
+    },
+    {
+      "unit_no": "0351",
+      "machine_name": "Ｌ青春ブタ野郎はバニーガール先輩の夢を見ない",
+      "updated_at": "2026-12-31T01:09:51.673127+00:00",
+      "enabled": false,
+      "machine_code": "413642279141b14d8e30b429ec59e5f0",
+      "rate": 21.74
+    }
+  ],
+  "source_business_date": "2026-12-30"
 }
