@@ -120,7 +120,8 @@ def dry_run(hall: PscubeHall, entries: list[UnitEntry], days: list[date], root: 
 
 def collect_direct(collector: PscubeCollector, hall: PscubeHall, entries: list[UnitEntry],
                    days: list[date], root: Path, cache_root: Path, *,
-                   force: bool = False, annotate: bool = True) -> dict[str, object]:
+                   force: bool = False, annotate: bool = True,
+                   allow_clipped_endpoint: bool = False) -> dict[str, object]:
     started = time.monotonic()
     initial_metrics = collector.client.metrics.snapshot()
     saved = existing_results(hall, root)
@@ -180,7 +181,8 @@ def collect_direct(collector: PscubeCollector, hall: PscubeHall, entries: list[U
                     output = directory / f"{day:%Y%m%d}_validation.csv"
                     report = validate_units(collector, hall.machine_list_url(), machine, day,
                                             [entry.unit_no], output, directory, force=force,
-                                            annotate=annotate, detail=detail, reuse_images=not force)
+                                            annotate=annotate, detail=detail, reuse_images=not force,
+                                            allow_clipped_endpoint=allow_clipped_endpoint)
                     row = next(r for r in read_rows(output) if r["unit_no"] == entry.unit_no)
                     saved[(day, entry.unit_no)] = row
                     unit_rows.append(row)
@@ -220,6 +222,7 @@ def collect_direct(collector: PscubeCollector, hall: PscubeHall, entries: list[U
                "failed_units": len(failed), "skipped_units": len(skipped),
                "elapsed_seconds": round(time.monotonic() - started, 3)}
     report = {"mode": "direct", "hall": hall.key, "dates": [d.isoformat() for d in days],
+              "allow_clipped_endpoint": allow_clipped_endpoint,
               "selected_units": len(entries), "processed_units": len(processed),
               "not_processed_units": not_processed, "stopped": stopped, "metrics": metrics,
               "reused_images": reused_images, "returned_business_dates": returned_dates,

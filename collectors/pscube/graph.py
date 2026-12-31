@@ -117,7 +117,8 @@ def _colored(pixel: tuple[int, int, int]) -> bool:
     return saturation >= .35 and value >= .30 and not _gray(pixel)
 
 
-def estimate_graph(path: Path, day: date, unit: str, profile: GraphProfile | None = None) -> GraphEstimate:
+def estimate_graph(path: Path, day: date, unit: str, profile: GraphProfile | None = None,
+                   *, allow_clipped_endpoint: bool = False) -> GraphEstimate:
     _unit(unit)
     with Image.open(path) as source:
         source.load()
@@ -247,7 +248,7 @@ def estimate_graph(path: Path, day: date, unit: str, profile: GraphProfile | Non
     end_x = max(x for x,y in main)
     end_y = float(median(y for x,y in main if x == end_x))
     result.line_end_x, result.line_end_y = float(end_x), end_y
-    if end_y <= top + 2 or end_y >= bottom - 2:
+    if not allow_clipped_endpoint and (end_y <= top + 2 or end_y >= bottom - 2):
         result.warnings.append("Line may be clipped vertically.")
         return result
     value = (Decimal(str(result.zero_y)) - Decimal(str(end_y))) / Decimal(str(step)) * profile.step_medal

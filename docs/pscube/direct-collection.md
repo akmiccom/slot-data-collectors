@@ -1,5 +1,10 @@
 # 台番号マスターによる直接取得
 
+境界に接する折れ線について、画像上の終点をそのまま採用する場合は
+`--allow-clipped-endpoint` を指定します。例：
+`python -m jobs.validate_pscube_hall --hall yasuda_hibarigaoka --mode direct --units 0795 --dates 20261228 --allow-clipped-endpoint`
+保存画像・解析キャッシュが揃っていればHTTPなしで再解析します。`--force` は画像を再取得するため不要です。
+
 日次取得には `jobs.validate_pscube_hall --mode direct` を使用します。店舗マスター
 `config/pscube.json` の `base_url` と台番号から個別台URLを生成し、機種一覧HTML・m03を取得しません。
 互換性のため `--mode` 省略時は従来の `list` 方式です。直接方式から一覧方式への自動フォールバックはありません。

@@ -96,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--annotate", action=argparse.BooleanOptionalAction, default=True,
                         help="Save annotated graphs (default: enabled; disable with --no-annotate)")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--allow-clipped-endpoint", action="store_true",
+                        help="Use the visible endpoint even when it touches the plot boundary")
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be positive")
@@ -130,7 +132,8 @@ def main(argv: list[str] | None = None) -> int:
                               request_interval=float(os.getenv("REQUEST_INTERVAL") or "1")) as client:
                 report = collect_direct(PscubeCollector(client), hall, entries, days, root,
                                          ROOT / "debug/pscube/direct" / hall.key,
-                                         force=args.force, annotate=args.annotate)
+                                         force=args.force, annotate=args.annotate,
+                                         allow_clipped_endpoint=args.allow_clipped_endpoint)
             summary = {k: v for k, v in report.items() if k not in ("outcomes", "returned_business_dates")}
             summary["output"] = str(ROOT / "debug/pscube/direct" / hall.key / "latest_run.json")
             sys.stdout.write(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
@@ -151,7 +154,8 @@ def main(argv: list[str] | None = None) -> int:
                     try:
                         units = select_units(machine, limit=args.limit, all_units=args.limit is None)
                         report = validate_units(collector, hall_url, machine, day, units, output,
-                                                directory, force=args.force, annotate=args.annotate)
+                                                directory, force=args.force, annotate=args.annotate,
+                                                allow_clipped_endpoint=args.allow_clipped_endpoint)
                         reports.append({**context, **report})
                         processed_ids.update(report.get("processed_unit_numbers", []))
                         skipped_ids.update(report.get("skipped_unit_numbers", []))

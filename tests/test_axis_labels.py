@@ -202,3 +202,6 @@ def test_trace_on_solid_bottom_frame_is_not_a_second_zero(tmp_path):
     assert result.estimated_medal is None and result.confidence == 'low'
     assert 'Line may be clipped vertically.' in result.warnings
     assert 'axis labels inconsistent' not in result.warnings
+    accepted = estimate_graph(path,DAY,'0795',allow_clipped_endpoint=True)
+    assert accepted.estimated_medal == -3000 and accepted.confidence == 'high'
+    assert 'Line may be clipped vertically.' not in accepted.warnings

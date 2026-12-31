@@ -100,7 +100,7 @@ def test_continue_and_paths(setup_cli, capsys):
     assert calls[0].args[5].name == "20261225_validation.csv"
     assert calls[2].args[5].name == "20261226_validation.csv"
     assert calls[0].args[4] == ["0100"]
-    assert calls[0].kwargs == {"force": False, "annotate": True}
+    assert calls[0].kwargs == {"force": False, "annotate": True, "allow_clipped_endpoint": False}
     output = capsys.readouterr().out
     assert "private" not in output
     assert json.loads(output)["not_processed_combinations"] == 0

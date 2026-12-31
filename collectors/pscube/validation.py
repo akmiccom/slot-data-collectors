@@ -86,7 +86,7 @@ def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMac
                    day: date, units: list[str], output: Path, directory: Path, *,
                    force: bool = False, annotate: bool = False,
                    detail: PscubeUnitDetail | None = None,
-                   reuse_images: bool = False) -> dict[str, object]:
+                   reuse_images: bool = False, allow_clipped_endpoint: bool = False) -> dict[str, object]:
     parts = urlsplit(hall_url)
     context = {"hall_host": parts.hostname, "hall_path": parts.path.rsplit("/", 2)[0],
                "business_date": day.isoformat(), "machine_name": machine.machine_name}
@@ -141,7 +141,8 @@ def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMac
                     path = (cached_image if reuse_images and cached_image.is_file() else
                             fetch_graph(collector.client, url, day, unit, directory / "images", detail=unit_detail))
                     stage = "graph_analysis"
-                    estimate = estimate_graph(path, day, unit)
+                    estimate = (estimate_graph(path, day, unit, allow_clipped_endpoint=True)
+                                if allow_clipped_endpoint else estimate_graph(path, day, unit))
                     row.update(estimated_medal=estimate.estimated_medal, graph_confidence=estimate.confidence,
                                graph_warnings=json.dumps(estimate.warnings, ensure_ascii=False),
                                status="success" if estimate.estimated_medal is not None else "graph_low_confidence")
