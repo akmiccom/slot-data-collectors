@@ -135,6 +135,19 @@ fixtureにもCookie・トークン・個人情報や非公開データを含め�
 
 ## PScube検証CLIと詳細仕様
 
+日次取得には台番号マスターを利用した直接方式を追加しました。機種一覧にアクセスせず、取得済み台・日と画像を再利用します。
+既存動作の互換性のため、`--mode` 省略時は従来の一覧方式です。
+
+```powershell
+python -m jobs.manage_pscube_units --hall yasuda5 --urls --units 0091
+python -m jobs.validate_pscube_hall --hall yasuda5 --mode direct --dry-run
+python -m jobs.validate_pscube_hall --hall yasuda5 --mode direct
+```
+
+店舗別マスターは `config/pscube_units/` にあります。YASUDA5は保存済み一覧から生成済み（250台、取得対象80台）、
+他5店舗は未確認のため空です。保存JSONからの生成、明示的な一覧更新、欠損補完、アクセス回数比較は
+[台番号直接取得](docs/pscube/direct-collection.md)を参照してください。直接方式の実サイト確認は利用者が実施します。
+
 ```powershell
 python -m jobs.inspect_pscube "URL"
 python -m jobs.inspect_pscube_machines "機種一覧URL" --save-json

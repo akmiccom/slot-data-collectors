@@ -1,5 +1,9 @@
 # PScube機種一覧XHR取得
 
+全ページを保存済みの場合は `jobs.manage_pscube_units --from-json` で通信せず台番号マスターを生成できます。
+一覧の明示更新は `--refresh`、日次は `jobs.validate_pscube_hall --mode direct` と分離します。
+初期対象フラグ・完全性検証・店舗の明示指定は[直接取得](direct-collection.md)を参照してください。
+
 ユーザーが実通信で確認した仕様：GET `nc-m03-001.php`、Content-Typeは
 `application/json`。パラメータは`cd_ps=2`、`bai=0`、`YMD_biz=`、`page=1`、`loaded=`。
 トップレベルに`YMD_biz / PS / Ki / count / page / pageMax`があり、

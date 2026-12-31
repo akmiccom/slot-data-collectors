@@ -8,6 +8,7 @@ from typing import cast
 import requests
 from common.exceptions import FetchError, JsonDecodeError
 from common.logging_config import safe_url
+from collectors.pscube.metrics import MeteredSession, RequestMetrics
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,8 @@ class PscubeClient:
         self.timeout = timeout
         self.request_interval = request_interval
         self.max_retries = max_retries
-        self.session = session if session is not None else requests.Session()
+        self.metrics = RequestMetrics()
+        self.session = session if session is not None else MeteredSession(self.metrics)
         self._owns_session = session is None
         self.user_agent = user_agent
         self._last_finished: float | None = None
@@ -98,12 +100,22 @@ class PscubeClient:
                 if delay > 0:
                     time.sleep(delay)
             try:
+                if not self._owns_session:
+                    self.metrics.record(url)
                 with self.session.get(
                     url, timeout=self.timeout,
                     headers={"User-Agent": self.user_agent, **(headers or {})},
                     allow_redirects=True,
                     params=params,
                 ) as response:
+                    if not self._owns_session:
+                        # Injected sessions retain their behavior; count observed
+                        # redirect destinations without changing their send method.
+                        history = getattr(response, "history", ())
+                        if isinstance(history, (list, tuple)) and history:
+                            for hop in [*history[1:], response]:
+                                if isinstance(hop.url, str):
+                                    self.metrics.record(hop.url)
                     if inspect:
                         return _inspection_result(url, response, self.session)
                     response.raise_for_status()

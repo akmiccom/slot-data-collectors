@@ -279,6 +279,20 @@ refactor: isolate PScube normalization
 
 ## 13. 次に優先する作業
 
+### 台番号マスターと日次直接取得（2026-12-31追加）
+
+- `config/pscube.json` は店舗マスターとして維持し、台番号は `config/pscube_units/<hall>.json` で管理する。
+- `jobs.manage_pscube_units` の保存JSON変換・確認・URL生成は通信しない。`--refresh` だけが一覧を取得する。
+- 日次の `jobs.validate_pscube_hall --mode direct` は機種一覧を取得しない。空マスターでも一覧へフォールバックしない。
+- 未確認の店舗・台番号・機種名を補わない。現在の初期データは保存一覧によるYASUDA5のみで、他5店舗は空。
+- 通常HTMLとm06を同じSessionで取得し、4日分を複数日処理で共有する。台番号は文字列のまま照合する。
+- マスターと表示用機種名・機種コードの差異を記録し、勝手にマスターを変更しない。
+- 取得済み成功CSVは店舗・台・日でスキップし、保存画像を再利用する。拒否403/429で以後の通信を停止する。
+- 解析済みキャッシュに生HTML、生m06、graph URL、legend、APIキーなどを保存しない。
+- HTTP送信試行数を一覧・個別台HTML・個別台JSON・画像・その他に分け、従来方式でも同じ指標を出す。
+- 既存CSV列・識別子と別CLIによるDB登録の互換性を維持する。今回のブラウザ操作・追加OCRは範囲外。
+- 詳細仕様と手動確認は [docs/pscube/direct-collection.md](docs/pscube/direct-collection.md)。実サイト確認は利用者が実施する。
+
 現時点の優先順位は以下です。
 
 1. PScube差枚推定を複数台で検証する

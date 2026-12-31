@@ -21,6 +21,11 @@ class PscubeHall:
             raise ValueError("cd_ps must be 1 or 2")
         return f"{self.base_url}cgi-bin/nc-v03-001.php?cd_ps={cd_ps}"
 
+    def unit_url(self, unit_no: str) -> str:
+        if not isinstance(unit_no, str) or not unit_no.isascii() or not unit_no.isdigit():
+            raise ValueError("Unit number must be an ASCII digit string")
+        return f"{self.base_url}cgi-bin/nc-v06-001.php?cd_dai={unit_no}"
+
 
 def load_halls(path: Path = DEFAULT_CONFIG) -> dict[str, PscubeHall]:
     """Read and validate all halls, indexed by their unique key."""

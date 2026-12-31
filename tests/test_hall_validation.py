@@ -68,6 +68,7 @@ def setup_cli(monkeypatch, tmp_path):
     hall.machine_list_url.return_value = "https://example.invalid/h/test/cgi-bin/nc-v03-001.php?cd_ps=2"
     monkeypatch.setattr(cli, "get_hall", lambda key: hall)
     client = MagicMock()
+    client.return_value.__enter__.return_value.metrics.snapshot.return_value = {}
     monkeypatch.setattr(cli, "PscubeClient", client)
     collector = MagicMock()
     collector.collect_machines.return_value = [machine("ジャグラーA"), machine("ジャグラーB")]

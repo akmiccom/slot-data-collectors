@@ -13,7 +13,7 @@ from urllib.parse import urlsplit, urlunsplit, urlencode
 
 from collectors.pscube.collector import PscubeCollector
 from collectors.pscube.graph import annotate_graph, estimate_graph, fetch_graph
-from collectors.pscube.models import PscubeMachine
+from collectors.pscube.models import PscubeMachine, PscubeUnitDetail
 from common.exceptions import CollectorError, FetchError, UnitParseError, UnitRequestUnsupported
 
 COMPARISON_FIELDS = ["minrepo_medal", "anaslo_medal", "error_vs_minrepo", "error_vs_anaslo",
@@ -84,7 +84,9 @@ def write_rows(path: Path, rows: list[dict[str, object]]) -> None:
 
 def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMachine,
                    day: date, units: list[str], output: Path, directory: Path, *,
-                   force: bool = False, annotate: bool = False) -> dict[str, object]:
+                   force: bool = False, annotate: bool = False,
+                   detail: PscubeUnitDetail | None = None,
+                   reuse_images: bool = False) -> dict[str, object]:
     parts = urlsplit(hall_url)
     context = {"hall_host": parts.hostname, "hall_path": parts.path.rsplit("/", 2)[0],
                "business_date": day.isoformat(), "machine_name": machine.machine_name}
@@ -95,10 +97,12 @@ def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMac
         raise ValueError("Duplicate units in existing CSV")
     by_unit = {r["unit_no"]: r for r in rows}
     skipped, processed, stopped = 0, 0, False
+    processed_numbers, skipped_numbers = [], []
     for unit in units:
         old = by_unit.get(unit)
         if old and old["status"] == "success" and not force:
             skipped += 1
+            skipped_numbers.append(unit)
             continue
         row: dict[str, object] = {key: "" for key in FIELDS}
         row.update(context, unit_no=unit)
@@ -117,8 +121,10 @@ def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMac
             unit_stage = value
 
         try:
-            detail = collector.collect_unit(url, on_stage=on_unit_stage)
-            daily = next((d for d in detail.days if d.business_date == day), None)
+            unit_detail = detail if detail is not None else collector.collect_unit(url, on_stage=on_unit_stage)
+            if any(d.unit_no != unit for d in unit_detail.days):
+                raise UnitParseError("Supplied detail unit mismatch")
+            daily = next((d for d in unit_detail.days if d.business_date == day), None)
             if daily is None:
                 row["status"] = "no_daily_data"
             else:
@@ -127,11 +133,13 @@ def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMac
                             "estimated_game", "game_estimation_spread", "max_payout"):
                     row[key] = values[key]
                 row["estimated_game_candidates"] = json.dumps(daily.estimated_game_candidates)
-                if not daily.graph_src:
+                cached_image = directory / "images" / f"{day:%Y%m%d}_{unit}.png"
+                if not daily.graph_src and not (reuse_images and cached_image.is_file()):
                     row["status"] = "no_graph"
                 else:
                     stage = "graph_fetch"
-                    path = fetch_graph(collector.client, url, day, unit, directory / "images", detail=detail)
+                    path = (cached_image if reuse_images and cached_image.is_file() else
+                            fetch_graph(collector.client, url, day, unit, directory / "images", detail=unit_detail))
                     stage = "graph_analysis"
                     estimate = estimate_graph(path, day, unit)
                     row.update(estimated_medal=estimate.estimated_medal, graph_confidence=estimate.confidence,
@@ -165,13 +173,15 @@ def validate_units(collector: PscubeCollector, hall_url: str, machine: PscubeMac
             with output.with_suffix(".errors.jsonl").open("a", encoding="utf-8") as stream:
                 stream.write(json.dumps(diagnostic, ensure_ascii=False) + "\n")
         processed += 1
+        processed_numbers.append(unit)
         if stopped:
             break
     selected = [by_unit[u] for u in units if u in by_unit]
     success = sum(r["status"] == "success" for r in selected)
     return {"processed": processed, "skipped": skipped, "success": success,
             "failure": len(selected) - success, "not_processed": len(units) - len(selected),
-            "stopped": stopped, "output": str(output)}
+            "stopped": stopped, "output": str(output),
+            "processed_unit_numbers": processed_numbers, "skipped_unit_numbers": skipped_numbers}
 
 
 def evaluate_rows(rows: list[dict[str, str]]) -> dict[str, object]:
