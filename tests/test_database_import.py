@@ -105,10 +105,12 @@ def test_zero_bonuses_preserve_unknown_game_and_do_not_block_other_rows():
     assert result.game is None and result.game_estimated is None
     assert result.bb == result.rb == 0 and result.medal == -364
     plan = cli.build_plan(fake_store(), HALL, [source, row(unit_no="0101")], {}, NOW)
-    assert plan["ready_rows"] == 1 and plan["unknown_game_rows"] == 1
-    assert plan["ignored"] == {"game_unknown": 1}
-    assert plan["records"][0]["unit_no"] == 101
-    assert plan["records"][0]["game"] == 5000
+    assert plan["ready_rows"] == 2 and plan["unknown_game_rows"] == 1
+    assert plan["ignored"] == {}
+    assert plan["records"][0]["unit_no"] == 100
+    assert plan["records"][0]["game"] is None
+    assert '"game": null' in json.dumps(plan["records"])
+    assert plan["records"][1]["game"] == 5000
 
 
 @pytest.mark.parametrize("game", ["bad", "None", "-1", "1.0"])
@@ -272,6 +274,20 @@ def test_db_error_does_not_expose_body():
     with pytest.raises(DatabaseError) as error:
         store.models()
     assert error.value.status_code == 403 and "private" not in str(error.value)
+
+
+def test_unknown_game_is_sent_as_explicit_null_with_bonus_and_medal():
+    plan = cli.build_plan(fake_store(), HALL,
+                          [row(bb="0", rb="0", estimated_game="", estimated_medal="-14")], {}, NOW)
+    session = MagicMock()
+    session.request.side_effect = [response([]), response([{"unit_no": 100}])]
+    with SupabaseStore(DatabaseSettings("https://example.invalid", "synthetic-key"), session=session) as store:
+        assert store.insert_missing(plan["records"]) == 1
+    post = session.request.call_args
+    assert post.args[0] == "POST"
+    record = post.kwargs["json"][0]
+    assert "game" in record and record["game"] is None
+    assert record["bb"] == record["rb"] == 0 and record["medal"] == -14
 
 
 def test_insert_only_and_second_run_skips():

@@ -95,7 +95,6 @@ def status_rows(halls: list[PscubeHall], days: list[str],
             ready = set()
             invalid = 0
             unknown_game = 0
-            unknown_game_units = set()
             for row in rows:
                 if row["status"] != "success" or row["graph_confidence"] != "high":
                     continue
@@ -111,9 +110,6 @@ def status_rows(halls: list[PscubeHall], days: list[str],
                     invalid += 1
                     continue
                 unknown_game += int(normalized.game is None)
-                if normalized.game is None:
-                    unknown_game_units.add(normalized.unit_no)
-                    continue
                 if normalized.unit_no not in db_units:
                     ready.add(normalized.unit_no)
             unregistered = units - db_units
@@ -128,8 +124,6 @@ def status_rows(halls: list[PscubeHall], days: list[str],
                 state = "機種対応待ち"
             elif invalid:
                 state = "不正行あり"
-            elif unregistered & unknown_game_units:
-                state = "回転数不明あり"
             elif unregistered - ready:
                 state = "未成功等あり"
             elif ready:

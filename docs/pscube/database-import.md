@@ -75,7 +75,7 @@ source固有の変換は`collectors/pscube/normalize.py`で行い、共通の`Sl
 | 店舗・機種の既存ID | hall_id / model_id | 確認できたIDのみ |
 | 台番号の数値 | unit_no | 既存DBのinteger契約へ明示変換 |
 | 営業日 | date | YYYY-MM-DD |
-| estimated_game | game | 既知の値は整数。BB=RB=0で復元不能なら登録保留 |
+| estimated_game | game | 既知の値は整数。BB=RB=0で復元不能ならNULL |
 | bb / rb | bb / rb | 0以上の整数 |
 | estimated_medal | medal | high-confidenceのグラフ由来の整数 |
 | 取得元 | source | pscube |
@@ -92,10 +92,10 @@ status=successかつgraph_confidence=highを対象とし、他の状態は除外
 BB・RBがともに0でCSVのestimated_gameが空欄の場合は、正常な「回転数不明」として扱います。
 内部モデルは `game=None` とし、0回転や差枚からの推測値では補完しません。BB・RB・差枚はCSVに保持します。
 登録計画と状態確認の `unknown_game_rows`（表では「回転不明」）に件数を表示し、不正行には数えません。
-現在のDBはAPI定義でgameが必須です（既定値0もありますが、不明値の代用には使いません）。
-不明行は `ignored.game_unknown` としてDB登録を保留し、他の正常行は登録できます。
-状態表示は未登録の不明行がある場合「回転数不明あり」とします。取得・画像解析の失敗ではありません。
-未知の回転数を含む行をDBへ保存するには、別途DB側でNULL許容の設計変更が必要です。この修正ではスキーマを変更しません。
+利用者がgame列のNOT NULLとDEFAULTを削除し、非負CHECK制約を追加したことに合わせ、
+不明行も登録対象とし、gameキーを省略せず明示的にJSONのnullを送信します。
+状態表示では通常の「追加候補あり」になり、「回転不明」件数も表示します。
+BB・RB・差枚は保持し、回転数を0や差枚からの推測値で補完しません。既存DB行の上書きは行いません。
 BBまたはRBが正なのに回転数が欠けている行、整数以外・負の回転数などは引き続き不正として検出します。
 
 ## 既存DBの確認事項と必要な変更
