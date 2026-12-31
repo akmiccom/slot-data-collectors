@@ -73,6 +73,7 @@ def build_plan(store: SupabaseStore, hall: PscubeHall, rows: list[dict[str, str]
     records: dict[tuple[str, int], dict[str, object]] = {}
     ignored: Counter[str] = Counter()
     unresolved: set[str] = set()
+    unknown_game_units: set[tuple[str, int]] = set()
     for row in rows:
         if row["status"] != "success":
             ignored[row["status"]] += 1
@@ -87,6 +88,10 @@ def build_plan(store: SupabaseStore, hall: PscubeHall, rows: list[dict[str, str]
             continue
         value = normalize_validation_row(row, hall=hall, hall_id=hall_id,
                                          model_id=matches[0]["model_id"], collected_at=now)
+        if value.game is None:
+            unknown_game_units.add((value.date.isoformat(), value.unit_no))
+            ignored["game_unknown"] += 1
+            continue
         record: dict[str, object] = {
             "hall_id": value.hall_id, "model_id": value.model_id, "unit_no": value.unit_no,
             "date": value.date.isoformat(), "game": value.game, "bb": value.bb, "rb": value.rb,
@@ -104,6 +109,7 @@ def build_plan(store: SupabaseStore, hall: PscubeHall, rows: list[dict[str, str]
     missing = sorted(REQUIRED_COLUMNS - store.result_columns())
     return {"hall": hall.key, "hall_id": hall_id, "planned_at": now.isoformat(),
             "input_rows": len(rows), "existing_rows": len(present), "ready_rows": len(ready),
+            "unknown_game_rows": len(unknown_game_units),
             "ignored": dict(ignored), "unresolved_models": sorted(unresolved),
             "missing_schema_columns": missing, "records": ready}
 

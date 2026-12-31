@@ -31,15 +31,22 @@ def normalize_validation_row(row: Mapping[str, str], *, hall: PscubeHall,
         day = date.fromisoformat(row["business_date"])
         if day.isoformat() != row["business_date"] or not row["machine_name"].strip():
             raise ValueError("Invalid date or model name")
-        values: dict[str, int] = {}
-        for source, target in (("estimated_game", "game"), ("bb", "bb"),
-                               ("rb", "rb"), ("estimated_medal", "medal")):
+        values: dict[str, int | None] = {}
+        for source, target in (("bb", "bb"), ("rb", "rb"), ("estimated_medal", "medal")):
             if not re.fullmatch(r"-?[0-9]+", row[source]):
                 raise ValueError("Missing or invalid result value")
             values[target] = int(row[source])
+        game = row["estimated_game"]
+        if game == "" and values["bb"] == 0 and values["rb"] == 0:
+            # Zero bonuses do not imply zero games. Preserve the unknown count.
+            values["game"] = None
+        elif re.fullmatch(r"-?[0-9]+", game):
+            values["game"] = int(game)
+        else:
+            raise ValueError("Missing or invalid game count")
         return SlotResult(unit_no=int(unit), source_unit_no=unit, date=day, source="pscube",
                           hall_id=hall_id, model_id=model_id, hall_name=hall.name,
-                          model_name=row["machine_name"], game_estimated=True,
+                          model_name=row["machine_name"], game_estimated=True if values["game"] is not None else None,
                           collected_at=collected_at, **values)
     except (KeyError, ValueError, TypeError):
         raise NormalizationError("Invalid PScube validation row") from None

@@ -72,7 +72,8 @@ def status_rows(halls: list[PscubeHall], days: list[str],
                 "failed": sum(r["status"] != "success" for r in rows),
                 "db_total_units": None, "db_matches": None, "db_pscube_matches": None,
                 "unregistered": None, "ready": None, "ineligible_unregistered": None,
-                "unresolved_models": [], "invalid_rows": 0, "state": "CSVなし" if not rows else "DB未確認",
+                "unresolved_models": [], "invalid_rows": 0, "unknown_game_rows": 0,
+                "state": "CSVなし" if not rows else "DB未確認",
             }
             if not store or hall_id is None:
                 if store:
@@ -93,6 +94,8 @@ def status_rows(halls: list[PscubeHall], days: list[str],
             unresolved = set()
             ready = set()
             invalid = 0
+            unknown_game = 0
+            unknown_game_units = set()
             for row in rows:
                 if row["status"] != "success" or row["graph_confidence"] != "high":
                     continue
@@ -106,6 +109,10 @@ def status_rows(halls: list[PscubeHall], days: list[str],
                                                           model_id=ids[0], collected_at=now)
                 except NormalizationError:
                     invalid += 1
+                    continue
+                unknown_game += int(normalized.game is None)
+                if normalized.game is None:
+                    unknown_game_units.add(normalized.unit_no)
                     continue
                 if normalized.unit_no not in db_units:
                     ready.add(normalized.unit_no)
@@ -121,6 +128,8 @@ def status_rows(halls: list[PscubeHall], days: list[str],
                 state = "機種対応待ち"
             elif invalid:
                 state = "不正行あり"
+            elif unregistered & unknown_game_units:
+                state = "回転数不明あり"
             elif unregistered - ready:
                 state = "未成功等あり"
             elif ready:
@@ -130,7 +139,8 @@ def status_rows(halls: list[PscubeHall], days: list[str],
             result.update(db_total_units=len(db_units), db_matches=len(units & db_units),
                           db_pscube_matches=len(units & db_pscube), unregistered=len(unregistered),
                           ready=len(ready), ineligible_unregistered=len(unregistered - ready),
-                          unresolved_models=sorted(unresolved), invalid_rows=invalid, state=state)
+                          unresolved_models=sorted(unresolved), invalid_rows=invalid,
+                          unknown_game_rows=unknown_game, state=state)
             output.append(result)
     return output
 
@@ -138,7 +148,8 @@ def status_rows(halls: list[PscubeHall], days: list[str],
 def render_table(rows: list[dict[str, object]]) -> str:
     fields = [("hall", "店舗key"), ("date", "営業日"), ("saved", "保存"), ("success", "成功"),
               ("failed", "未成功"), ("db_total_units", "DB総台数"), ("db_matches", "DB一致"),
-              ("unregistered", "未登録"), ("ready", "追加候補"), ("state", "状態")]
+              ("unregistered", "未登録"), ("ready", "追加候補"),
+              ("unknown_game_rows", "回転不明"), ("state", "状態")]
     matrix = [[title for _, title in fields]] + [["-" if row[key] is None else str(row[key]) for key, _ in fields] for row in rows]
     def width(value: str) -> int:
         return sum(2 if unicodedata.east_asian_width(c) in ("F", "W") else 1 for c in value)

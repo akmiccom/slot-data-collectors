@@ -46,6 +46,13 @@ def test_missing_csv_still_reads_db():
     assert result["db_total_units"] == 2 and result["db_matches"] == 0
 
 
+def test_zero_bonuses_unknown_game_are_normal_pending_rows():
+    saved = {(HALL.key, DAY): [row(unit_no="0101", bb="0", rb="0", estimated_game="")]}
+    result = cli.status_rows([HALL], [DAY], saved, {}, store())[0]
+    assert result["state"] == "回転数不明あり" and result["ready"] == 0
+    assert result["invalid_rows"] == 0 and result["unknown_game_rows"] == 1
+
+
 def test_db_unavailable_is_not_zero():
     db = store()
     db.result_rows.side_effect = DatabaseError(status_code=503)

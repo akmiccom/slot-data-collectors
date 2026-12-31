@@ -10,6 +10,9 @@ PScubeの検証CSVから`SlotResult`への変換と、Supabaseへの追加専用
 
 ## 役割分担
 
+BB・RBがともに0で回転数を復元できない行は正常な「回転数不明」として扱います。
+現在のDBはgameが必須のため該当行の登録だけを保留し、他の正常行は登録します。0回転への補完は行いません。
+
 全店舗の前日分をDBへ追加する場合は
 `python -m jobs.import_pscube_results --env-file ../Slot-Data-Analysis/.env --apply`
 を使用します。`--hall` 省略時は `config/pscube.json` の全店舗を逐次処理し、

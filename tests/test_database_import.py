@@ -99,6 +99,28 @@ def fake_store():
     return store
 
 
+def test_zero_bonuses_preserve_unknown_game_and_do_not_block_other_rows():
+    source = row(bb="0", rb="0", estimated_game="", estimated_medal="-364")
+    result = normalize(source)
+    assert result.game is None and result.game_estimated is None
+    assert result.bb == result.rb == 0 and result.medal == -364
+    plan = cli.build_plan(fake_store(), HALL, [source, row(unit_no="0101")], {}, NOW)
+    assert plan["ready_rows"] == 1 and plan["unknown_game_rows"] == 1
+    assert plan["ignored"] == {"game_unknown": 1}
+    assert plan["records"][0]["unit_no"] == 101
+    assert plan["records"][0]["game"] == 5000
+
+
+@pytest.mark.parametrize("game", ["bad", "None", "-1", "1.0"])
+def test_zero_bonuses_do_not_hide_corrupt_game(game):
+    with pytest.raises(NormalizationError):
+        normalize(row(bb="0", rb="0", estimated_game=game))
+
+
+def test_zero_bonuses_preserve_known_game():
+    assert normalize(row(bb="0", rb="0", estimated_game="0")).game == 0
+
+
 def test_plan_skips_existing_and_unsuccessful():
     store = fake_store()
     store.existing_units.return_value = {100}
