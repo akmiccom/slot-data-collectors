@@ -12,6 +12,43 @@ DAY = date(2026, 10, 1)
 TEMPLATES = json.loads((Path(__file__).parents[1] / "collectors/pscube/axis_templates.json").read_text())
 
 
+def near_zero_fixture(path, *, missing_grid=False, missing_label=False, offset=0):
+    profile = GraphProfile(1500, -1500, 500)
+    labeled_fixture(path, profile, missing=3 if missing_label else None)
+    with Image.open(path) as source:
+        image = source.copy()
+    draw = ImageDraw.Draw(image)
+    # Replace the old trace with a near-zero trace while retaining the labels.
+    draw.rectangle((80, 21, 799, 675), fill="black")
+    for i,y in enumerate((20,129,238,348,457,567,676)):
+        if missing_grid and i == 3:
+            continue
+        for x in range(80,780,10):
+            draw.line((x,y,min(x+5,780),y),fill="white" if i==3 else (123,123,123))
+    draw.line([(80,348+offset),(570,348+offset),(597,352+offset),(779,352+offset)],fill=(70,250,170),width=3)
+    image.save(path)
+    return path
+
+
+def test_near_zero_trace_obscures_zero_grid(tmp_path):
+    result = estimate_graph(near_zero_fixture(tmp_path/'nearzero.png'), DAY, '0112')
+    assert result.horizontal_grid_y == [20,129,238,348,457,567,676]
+    assert result.selected_profile == GraphProfile(1500,-1500,500)
+    assert result.axis_recognition_confidence == 'high'
+    assert result.estimated_medal == -18 and result.confidence == 'high'
+
+
+@pytest.mark.parametrize('kwargs',[{'missing_grid':True},{'missing_label':True},{'offset':15}])
+def test_near_zero_requires_remaining_grid_and_readable_labels(tmp_path,kwargs):
+    result = estimate_graph(near_zero_fixture(tmp_path/'ambiguous.png',**kwargs), DAY, '0112')
+    if kwargs.get('offset'):
+        # A separate near-zero line must not be mistaken for an extra grid.
+        assert len(result.horizontal_grid_y) == 7
+        assert result.estimated_medal == -87
+    else:
+        assert result.estimated_medal is None
+
+
 def labeled_fixture(path, profile, *, missing=None, override=None, noise=False, unreadable=False, variant=0):
     dashed_profile_fixture(path, profile.top_medal // profile.step_medal, 400)
     with Image.open(path) as source:

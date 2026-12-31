@@ -134,11 +134,15 @@ def estimate_graph(path: Path, day: date, unit: str, profile: GraphProfile | Non
         gray = sum(_gray(pixels[x, y]) for x in range(sx, ex))
         if gray >= (ex - sx) * .32:
             rows.append(y)
-        elif gray >= (ex - sx) * .20:
+        elif gray >= (ex - sx) * .10:
             # Count visible colored coverage only when substantial gray evidence
             # remains. No missing line is invented from expected grid positions.
             colored = sum(_colored(pixels[x, y]) for x in range(sx, ex))
-            if colored >= (ex - sx) * .15 and gray + colored >= (ex - sx) * .45:
+            partial = (gray >= (ex - sx) * .20 and colored >= (ex - sx) * .15
+                       and gray + colored >= (ex - sx) * .45)
+            obscured = (colored >= (ex - sx) * .60
+                        and gray + colored >= (ex - sx) * .80)
+            if partial or obscured:
                 rows.append(y)
     grid = [round(median(group)) for group in _groups(rows)]
     result.horizontal_grid_y = grid
